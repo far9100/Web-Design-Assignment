@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<!-- 作業 2 的主頁檔名（D 班）。作業 1／大賽要交 index.html：改回時，references.html、author.html 的 BACK 連結也要改 -->
+<!-- 整個專案唯一的頁面。每組畫面是一個 <section class="screen">，順序就是 Enter 切換的順序。
+     最前面是主選單（#menu），最後一組的下一組又回到主選單；設定、簡介那幾個選單畫面放在最後，不在 Enter 的循環裡。
+     新增一組：照 README.md「新增一組畫面」的步驟，在下面三個地方各加一段（樣式、畫面、程式）。
+     文字的翻譯：中文寫在原本的位置，日文、英文寫在 data-ja / data-en（aria-label 是 data-aria-ja / data-aria-en），
+     選單「設定 → 語言」換語言時由 js/settings.js 替換。 -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>同圖異畫</title>
+<link rel="stylesheet" href="css/base.css">
+<!-- 各畫面的樣式 -->
+<link rel="stylesheet" href="screens/menu/style.css">
+<link rel="stylesheet" href="screens/swap/style.css">
+<link rel="stylesheet" href="screens/polarizer/style.css">
+<link rel="stylesheet" href="screens/cutin/style.css">
+<!-- 開發者模式（Ctrl + Shift + D）：選取框和面板 -->
+<link rel="stylesheet" href="css/dev.css">
+<!-- 選單的背景圖（CSS background-image，寫在 screens/menu/style.css）：先載入，第一次進選單畫面時才不會先看到一片黑 -->
+<link rel="preload" as="image" href="images/menu/title.jpg">
+<link rel="preload" as="image" href="images/menu/settings.webp">
+<link rel="preload" as="image" href="images/cutin/castorice-full.webp">
+<link rel="preload" as="image" href="images/cutin/castorice-line.webp">
+<link rel="preload" as="image" href="images/cutin/castorice-riso.webp">
+<link rel="preload" as="image" href="images/menu/sound-ribbons.webp">
+<link rel="preload" as="image" href="images/menu/about.webp">
+<link rel="preload" as="image" href="images/menu/art.webp">
+<link rel="preload" as="image" href="images/menu/about-interaction.webp">
+</head>
+<body>
+
+<!-- ==================== 主選單（screens/menu/；全域名稱 MN） ==================== -->
+<section class="screen hub mn" id="menu">
+  <!-- data-ax="1"：視窗比 16:9 窄時裁掉左邊，月亮和選項那一側留著 -->
+  <div class="mn-stage" data-w="1672" data-h="941" data-ax="1">
+    <!-- 三個選項插在月亮上：各自沿著月亮的半徑往外寫。--a 角度（從圓心往右是 0°，負的往上）、
+         --r0 字的起點離圓心多遠、--fs 大字的大小（排版和顏色見 screens/menu/style.css 的 .mn-list） -->
+    <div class="mn-list" role="menu">
+      <button class="mn-item main" style="--a:-45deg;--r0:330px;--fs:110px" data-go="next" role="menuitem"><span class="mn-en">BEGIN</span><span class="mn-sub" data-ja="はじめる" data-en="">開始</span></button>
+      <button class="mn-item" style="--a:-27deg;--r0:300px;--fs:66px" data-go="menu-settings" role="menuitem"><span class="mn-en">SETTINGS</span><span class="mn-sub" data-ja="設定" data-en="">設定</span></button>
+      <button class="mn-item" style="--a:-9deg;--r0:290px;--fs:78px" data-go="menu-about" role="menuitem"><span class="mn-en">ABOUT</span><span class="mn-sub" data-ja="紹介" data-en="">簡介</span></button>
+    </div>
+  </div>
+  <div class="mn-chrome">
+    <p class="mn-kicker" data-en="同圖異畫 · 同図異画">ONE IMAGE · MANY STYLES</p>
+    <h1 class="mn-title" data-ja="同図異画" data-en="One Image, Many Styles">同圖異畫</h1>
+  </div>
+</section>
+
+<!-- ==================== 1–3. 畫風交換（三個角色共用 screens/swap/ 的程式） ==================== -->
+<section class="screen swap" id="swap-hutao">
+  <canvas id="swap-hutao-stage" aria-label="胡桃的插畫被三條斜線切成四塊，每塊是一種用文字當像素的技術：Teletext 馬賽克、BBS 色碼、ASCII 文字畫、全彩終端機半格方塊。拖動一塊到另一塊上可以交換，拖動邊框上的白色半圓可以移動切線，點背景的名字可以隱藏或顯示名字，按 R 回到預設。" data-aria-ja="胡桃のイラストが三本の斜線で四つに分かれ、それぞれが文字をピクセルとして使う技術です：テレテキストのモザイク、BBS のカラーコード、ASCII アート、フルカラー端末のハーフブロック。ブロックを別のブロックにドラッグすると入れ替わり、枠の白い半円をドラッグすると分割線が動きます。背景の名前をクリックすると名前の表示を切り替え、R で初期状態に戻ります。" data-aria-en="An illustration of Hu Tao is cut by three diagonal lines into four pieces, each a technique that uses text as pixels: Teletext mosaic, BBS colour codes, ASCII art and true-colour terminal half-blocks. Drag a piece onto another to swap them, drag the white half-circles on the frame to move the lines, click the name in the background to hide or show it, press R to reset."></canvas>
+</section>
+
+<section class="screen swap" id="swap-vesna">
+  <canvas id="swap-vesna-stage" aria-label="Vesna 的插畫被三條斜線切成四塊，每塊是一種圖片格式的限制：低品質 JPEG、32 色 GIF、SVG 向量、IE6 的 PNG 透明錯誤。拖動一塊到另一塊上可以交換，拖動邊框上的白色半圓可以移動切線，點背景的名字可以隱藏或顯示名字，按 R 回到預設。" data-aria-ja="Vesna のイラストが三本の斜線で四つに分かれ、それぞれが画像フォーマットの制約です：低画質 JPEG、32 色 GIF、SVG ベクター、IE6 の PNG 透過バグ。ブロックを別のブロックにドラッグすると入れ替わり、枠の白い半円をドラッグすると分割線が動きます。背景の名前をクリックすると名前の表示を切り替え、R で初期状態に戻ります。" data-aria-en="An illustration of Vesna is cut by three diagonal lines into four pieces, each the limit of an image format: low-quality JPEG, 32-colour GIF, SVG vectors and the IE6 PNG transparency bug. Drag a piece onto another to swap them, drag the white half-circles on the frame to move the lines, click the name in the background to hide or show it, press R to reset."></canvas>
+</section>
+
+<section class="screen swap" id="swap-mizuki">
+  <canvas id="swap-mizuki-stage" aria-label="瑞希的插畫被三條斜線切成四塊，每塊是一種螢幕色彩深度的限制：CGA 4 色、VGA 16 色、Web 安全 216 色、高彩 65,536 色。拖動一塊到另一塊上可以交換，拖動邊框上的白色半圓可以移動切線，點背景的名字可以隱藏或顯示名字，按 R 回到預設。" data-aria-ja="瑞希のイラストが三本の斜線で四つに分かれ、それぞれが画面の色深度の制約です：CGA 4 色、VGA 16 色、Web セーフ 216 色、ハイカラー 65,536 色。ブロックを別のブロックにドラッグすると入れ替わり、枠の白い半円をドラッグすると分割線が動きます。背景の名前をクリックすると名前の表示を切り替え、R で初期状態に戻ります。" data-aria-en="An illustration of Mizuki is cut by three diagonal lines into four pieces, each the limit of a screen colour depth: CGA 4 colours, VGA 16 colours, web-safe 216 colours and high colour 65,536 colours. Drag a piece onto another to swap them, drag the white half-circles on the frame to move the lines, click the name in the background to hide or show it, press R to reset."></canvas>
+</section>
+
+<!-- ==================== 4–8. 偏振片（五組共用 screens/polarizer/ 的程式） ==================== -->
+<section class="screen polar" id="polar-math">
+  <canvas id="polar-math-canvas" aria-label="甘雨的插畫，主題是數學。圖上有四張半透明的片子，沒被蓋住的地方是原圖，蓋住一層到四層依序變成傅立葉輪廓、線條變函數、釘線畫、擴散雜訊。拖動片子可以移動，拖四個角可以縮放，拖上方的圓點或在片子上滾滾輪可以旋轉，按 R 回到預設。" data-aria-ja="甘雨のイラスト、テーマは数学。半透明のフィルムが四枚あり、覆われていない部分は原画、重なりが一枚から四枚になるにつれてフーリエ輪郭、線を関数に、ストリングアート、拡散ノイズになります。フィルムはドラッグで移動、四隅で拡大縮小、上の丸いノブかホイールで回転、R で初期状態に戻ります。" data-aria-en="An illustration of Ganyu, themed mathematics. Four translucent sheets lie on it: uncovered areas show the original, and one to four overlapping sheets turn it into a Fourier outline, lines as functions, string art and diffusion noise. Drag a sheet to move it, drag its corners to scale, drag the dot above it or scroll on it to rotate, press R to reset."></canvas>
+</section>
+
+<section class="screen polar" id="polar-web">
+  <canvas id="polar-web-canvas" aria-label="哥倫比婭的插畫，主題是網頁設計潮流。圖上有四張半透明的片子，沒被蓋住的地方是原圖，蓋住一層到四層依序變成新粗野主義、Frutiger Aero、蒸氣波、深色模式。拖動片子可以移動，拖四個角可以縮放，拖上方的圓點或在片子上滾滾輪可以旋轉，按 R 回到預設。" data-aria-ja="コロンビーナのイラスト、テーマはWeb デザインの流行。半透明のフィルムが四枚あり、覆われていない部分は原画、重なりが一枚から四枚になるにつれてネオブルータリズム、Frutiger Aero、ヴェイパーウェイヴ、ダークモードになります。フィルムはドラッグで移動、四隅で拡大縮小、上の丸いノブかホイールで回転、R で初期状態に戻ります。" data-aria-en="An illustration of Columbina, themed web design trends. Four translucent sheets lie on it: uncovered areas show the original, and one to four overlapping sheets turn it into neo-brutalism, Frutiger Aero, vaporwave and dark mode. Drag a sheet to move it, drag its corners to scale, drag the dot above it or scroll on it to rotate, press R to reset."></canvas>
+</section>
+
+<section class="screen polar" id="polar-lens">
+  <canvas id="polar-lens-canvas" aria-label="申鶴的插畫，主題是透過鏡片看。圖上有四張半透明的片子，沒被蓋住的地方是原圖，蓋住一層到四層依序變成紅藍立體眼鏡、熱像儀、夜視鏡、X 光。拖動片子可以移動，拖四個角可以縮放，拖上方的圓點或在片子上滾滾輪可以旋轉，按 R 回到預設。" data-aria-ja="申鶴のイラスト、テーマはレンズ越しに見る。半透明のフィルムが四枚あり、覆われていない部分は原画、重なりが一枚から四枚になるにつれて赤青立体メガネ、サーモグラフィー、暗視ゴーグル、X 線になります。フィルムはドラッグで移動、四隅で拡大縮小、上の丸いノブかホイールで回転、R で初期状態に戻ります。" data-aria-en="An illustration of Shenhe, themed seeing through lenses. Four translucent sheets lie on it: uncovered areas show the original, and one to four overlapping sheets turn it into red-cyan 3D glasses, a thermal camera, night vision and X-ray. Drag a sheet to move it, drag its corners to scale, drag the dot above it or scroll on it to rotate, press R to reset."></canvas>
+</section>
+
+<section class="screen polar" id="polar-craft">
+  <canvas id="polar-craft-canvas" aria-label="茜特菈莉的插畫，主題是手工材料。圖上有四張半透明的片子，沒被蓋住的地方是原圖，蓋住一層到四層依序變成剪紙、十字繡、彩繪玻璃、刮畫。拖動片子可以移動，拖四個角可以縮放，拖上方的圓點或在片子上滾滾輪可以旋轉，按 R 回到預設。" data-aria-ja="シトラリのイラスト、テーマは手仕事の素材。半透明のフィルムが四枚あり、覆われていない部分は原画、重なりが一枚から四枚になるにつれて切り絵、クロスステッチ、ステンドグラス、スクラッチアートになります。フィルムはドラッグで移動、四隅で拡大縮小、上の丸いノブかホイールで回転、R で初期状態に戻ります。" data-aria-en="An illustration of Citlali, themed handicraft materials. Four translucent sheets lie on it: uncovered areas show the original, and one to four overlapping sheets turn it into paper cut, cross-stitch, stained glass and scratch art. Drag a sheet to move it, drag its corners to scale, drag the dot above it or scroll on it to rotate, press R to reset."></canvas>
+</section>
+
+<section class="screen polar" id="polar-draft">
+  <canvas id="polar-draft-canvas" aria-label="桑多涅的插畫，主題是圖紙與標示。圖上有四張半透明的片子，沒被蓋住的地方是原圖，蓋住一層到四層依序變成等高線地圖、牛皮紙素描、藍圖、黑板粉筆。拖動片子可以移動，拖四個角可以縮放，拖上方的圓點或在片子上滾滾輪可以旋轉，按 R 回到預設。" data-aria-ja="サンドローネのイラスト、テーマは図面と記号。半透明のフィルムが四枚あり、覆われていない部分は原画、重なりが一枚から四枚になるにつれて等高線地図、クラフト紙のスケッチ、青写真、黒板とチョークになります。フィルムはドラッグで移動、四隅で拡大縮小、上の丸いノブかホイールで回転、R で初期状態に戻ります。" data-aria-en="An illustration of Sandrone, themed drawings and markings. Four translucent sheets lie on it: uncovered areas show the original, and one to four overlapping sheets turn it into a contour map, a kraft paper sketch, a blueprint and chalk on a blackboard. Drag a sheet to move it, drag its corners to scale, drag the dot above it or scroll on it to rotate, press R to reset."></canvas>
+</section>
+
+<!-- ==================== 9. Cut-in 角色切換 ==================== -->
+<section class="screen" id="cutin">
+  <canvas id="cutin-stage" aria-label="角色場景：點兩側切換角色，點中間換畫風，拖白線調整分割" data-aria-ja="キャラクターシーン：左右をクリックでキャラ切替、中央で画風切替、白線をドラッグで分割を調整" data-aria-en="Character scene: click the sides to switch character, the middle to switch style, drag the white lines to adjust the split"></canvas>
+  <div id="cutin-hint" aria-live="polite"></div>
+  <pre id="cutin-dev" hidden></pre>
+
+  <!-- 素材：main.js 依 chars.js × styles.js 自動產生 <img> 放進這裡；canvas 只 drawImage，不讀像素（file:// 限制） -->
+  <div id="cutin-assets" hidden></div>
+</section>
+
+<!-- ==================== 選單的其他畫面（不在 Enter 的循環裡，從主選單進去） ==================== -->
+<!-- 設定：刻晴身後的刀光切出的四塊 = 語言、聲音、互動、返回（刀光和字由 screens/menu/js/settings.js 畫） -->
+<section class="screen hub mn" id="menu-settings" data-cycle="off">
+  <div class="mn-stage" data-w="1672" data-h="941">
+    <svg viewBox="0 0 1672 941" role="menu" aria-label="設定" data-aria-ja="設定" data-aria-en="Settings"></svg>
+  </div>
+</section>
+
+<!-- 語言：四條紙條（返回、中文、日本語、English），紙條蓋住的地方換成另一種畫風（由 screens/menu/js/language.js 畫） -->
+<section class="screen hub mn" id="menu-language" data-cycle="off">
+  <div class="mn-stage" data-w="1672" data-h="941">
+    <svg viewBox="0 0 1672 941" role="radiogroup" aria-label="語言" data-aria-ja="言語" data-aria-en="Language"></svg>
+  </div>
+</section>
+
+<!-- 聲音：背景音樂和音量。通往角色的金色台階，每一階的地板上寫著一個地區的名字，點了就換背景音樂；最近的一階是返回。
+     背景是純深色加上角色和光帶（去背的圖）；音量越大台階越亮；滑鼠移到的、正在放的那一階，字會立起來（由 screens/menu/js/sound.js 排） -->
+<section class="screen hub mn" id="menu-sound" data-cycle="off">
+  <div class="mn-stage" data-w="1672" data-h="941">
+    <img class="mn-layer vo-ribbons" src="images/menu/sound-ribbons.webp" alt="">
+    <div class="vo-planks" aria-hidden="true"></div>
+    <svg viewBox="0 0 1672 941" role="radiogroup" aria-label="背景音樂" data-aria-ja="BGM" data-aria-en="Background music"></svg>
+    <div class="vo-floor" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- 互動：三條警示條（動態效果、操作提示、常駐顯示）加一條返回，把畫面切成四格角色（由 screens/menu/js/interaction.js 畫） -->
+<section class="screen hub mn" id="menu-interaction" data-cycle="off">
+  <div class="mn-stage" data-w="1672" data-h="941">
+    <svg viewBox="0 0 1672 941" role="group" aria-label="互動" data-aria-ja="操作" data-aria-en="Interaction"></svg>
+  </div>
+</section>
+
+<!-- 簡介：刮畫畫風的角色伸出手，甩出「參考、交互、美術、作者、返回」五個選項（由 screens/menu/js/about-card.js 排） -->
+<section class="screen hub mn" id="menu-about" data-cycle="off">
+  <div class="mn-stage" data-w="1672" data-h="941">
+    <div class="ah-list" role="menu" aria-label="簡介"></div>
+  </div>
+</section>
+
+<!-- 簡介的交互頁：一堆映像管螢幕，五個螢幕各寫一個操作，最上面那個顯示滑鼠停著的那個操作做什麼；左下的 BACK 螢幕返回（螢幕由 screens/menu/js/about-interaction.js 畫，放在圖的下面） -->
+<section class="screen hub mn" id="menu-about-interaction" data-cycle="off">
+  <div class="mn-stage" data-w="1672" data-h="941">
+    <div class="ai-screens"></div>
+    <div class="ai-art"></div>
+  </div>
+</section>
+
+<!-- 簡介的美術頁：角色兩手貼在一張試算表上，表上隨機散著 39 種畫風的名字，點名字彈出那種畫風的圖（格子和名字由 screens/menu/js/about-art.js 填入） -->
+<section class="screen hub mn" id="menu-about-art" data-cycle="off">
+  <div class="mn-stage" data-w="1672" data-h="941">
+    <!-- 試算表：19 欄 × 32 列，一格就是一個 <td>。A 欄整欄合併成一格「返回」（rowspan="32"）；六張圖各佔 2 欄 × 3 列（colspan="2" rowspan="3"）；
+         名字一個佔一格（字長的會像試算表一樣蓋到右邊的空格）。名字的位置固定寫在這裡，要移動就把 <button> 搬到別的 <td>
+         （避開臉和兩隻手掌、同一列前後留一格，規則見 screens/menu/js/about-art.js 開頭）。
+         格子的顏色：畫風交換 ar-k-swap 淡金、偏振片 ar-k-polar 淡藍、Cut-in ar-k-cutin 白；ar-pb-r / ar-pb-l 是分頁預覽的虛線（每 9 欄）。
+         點名字彈出的大圖、分類在 about-art.js 的 ITEMS（用中文名字對應）。 -->
+    <table class="ar-sheet" aria-label="畫風一覽" data-aria-ja="画風一覧" data-aria-en="Styles">
+      <tbody>
+        <tr><td rowspan="32" class="ar-backcol"><button class="ar-name ar-back" data-ja="戻る" data-en="BACK">返回</button></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td colspan="2" rowspan="3" class="ar-pic"><button class="ar-name ar-picbtn" aria-label="線稿" data-aria-ja="線画" data-aria-en="Line art"><img src="images/cutin/kokomi-line.webp" alt=""></button></td><td></td><td></td><td></td><td><button class="ar-name ar-k-swap" data-ja="Web セーフカラー" data-en="Web-safe colours">Web 安全色</button></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td colspan="2" rowspan="3" class="ar-pic"><button class="ar-name ar-picbtn" aria-label="色調分離" data-aria-ja="ポスタリゼーション" data-aria-en="Posterize"><img src="images/cutin/ayaka-poster.webp" alt=""></button></td><td></td><td class="ar-pb-r"><button class="ar-name ar-k-polar" data-ja="青写真" data-en="Blueprint">藍圖</button></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td><button class="ar-name ar-k-swap" data-ja="IE6 の PNG" data-en="PNG in IE6">IE6 的 PNG</button></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"><button class="ar-name ar-k-polar" data-ja="ヴェイパーウェイヴ" data-en="Vaporwave">蒸氣波</button></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td><button class="ar-name ar-k-polar" data-ja="クラフト紙のスケッチ" data-en="Kraft paper sketch">牛皮紙素描</button></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td colspan="2" rowspan="3" class="ar-pic"><button class="ar-name ar-picbtn" aria-label="黑底" data-aria-ja="黒背景" data-aria-en="Black"><img src="images/cutin/raiden-gray.webp" alt=""></button></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td><button class="ar-name ar-k-polar" data-ja="切り絵" data-en="Paper cut">剪紙</button></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td></td><td colspan="2" rowspan="3" class="ar-pic ar-pb-r"><button class="ar-name ar-picbtn" aria-label="網點" data-aria-ja="網点" data-aria-en="Halftone"><img src="images/cutin/lauma-dots.webp" alt=""></button></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td><button class="ar-name ar-k-polar" data-ja="サーモグラフィー" data-en="Thermal camera">熱像儀</button></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td><button class="ar-name ar-k-swap" data-ja="ハーフブロック" data-en="Half blocks">半格方塊</button></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td colspan="2" rowspan="3" class="ar-pic"><button class="ar-name ar-picbtn" aria-label="孔版錯印" data-aria-ja="リソグラフのズレ" data-aria-en="Riso misprint"><img src="images/cutin/yoimiya-riso.webp" alt=""></button></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td><button class="ar-name ar-k-swap" data-ja="SVG ベクター" data-en="SVG vector">SVG 向量</button></td><td></td><td></td><td><button class="ar-name ar-k-polar" data-ja="等高線地図" data-en="Contour map">等高線地圖</button></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td><button class="ar-name ar-k-swap" data-ja="JPEG 低画質" data-en="Low-quality JPEG">JPEG 低品質</button></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"><button class="ar-name ar-k-polar" data-ja="Frutiger Aero" data-en="Frutiger Aero">Frutiger Aero</button></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td><button class="ar-name ar-k-swap" data-ja="GIF 32 色" data-en="32-colour GIF">GIF 32 色</button></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td><button class="ar-name ar-k-polar" data-ja="フーリエ輪郭" data-en="Fourier outline">傅立葉輪廓</button></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"><button class="ar-name ar-k-polar" data-ja="ステンドグラス" data-en="Stained glass">彩繪玻璃</button></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td><button class="ar-name ar-k-polar" data-ja="暗視ゴーグル" data-en="Night vision">夜視鏡</button></td><td></td><td></td><td></td><td><button class="ar-name ar-k-polar" data-ja="ネオブルータリズム" data-en="Neo-brutalism">新粗野主義</button></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td></td><td><button class="ar-name ar-k-polar" data-ja="ストリングアート" data-en="String art">釘線畫</button></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td><button class="ar-name ar-k-swap" data-ja="BBS ANSI" data-en="BBS ANSI">BBS ANSI</button></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"><button class="ar-name ar-k-polar" data-ja="ダークモード" data-en="Dark mode">深色模式</button></td><td></td><td></td><td><button class="ar-name ar-k-swap" data-ja="アスキーアート" data-en="ASCII art">ASCII 文字畫</button></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td><td><button class="ar-name ar-k-polar" data-ja="線を関数に" data-en="Lines to functions">線條變函數</button></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td><button class="ar-name ar-k-polar" data-ja="黒板とチョーク" data-en="Chalkboard">黑板粉筆</button></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td><button class="ar-name ar-k-swap" data-ja="VGA 16 色" data-en="VGA 16 colours">VGA 16 色</button></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td colspan="2" rowspan="3" class="ar-pic"><button class="ar-name ar-picbtn" aria-label="代表色" data-aria-ja="テーマカラー" data-aria-en="Theme colour"><img src="images/cutin/kokomi-duo.webp" alt=""></button></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"><button class="ar-name ar-k-polar" data-ja="X 線" data-en="X-ray">X 光</button></td><td></td><td></td><td><button class="ar-name ar-k-polar" data-ja="拡散ノイズ" data-en="Diffusion noise">擴散雜訊</button></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td><button class="ar-name ar-k-polar" data-ja="スクラッチアート" data-en="Scratch art">刮畫</button></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td><button class="ar-name ar-k-polar" data-ja="クロスステッチ" data-en="Cross-stitch">十字繡</button></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td><button class="ar-name ar-k-swap" data-ja="ハイカラー 16 ビット" data-en="16-bit high colour">高彩 16 位元</button></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td><button class="ar-name ar-k-swap" data-ja="テレテキスト" data-en="Teletext">Teletext</button></td><td></td><td></td><td></td><td></td><td><button class="ar-name ar-k-cutin" data-ja="ネオン" data-en="Neon">霓虹</button></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td><button class="ar-name ar-k-polar" data-ja="赤青立体メガネ" data-en="Red-cyan 3D glasses">紅藍立體眼鏡</button></td><td></td><td></td><td></td><td></td><td><button class="ar-name ar-k-swap" data-ja="CGA 4 色" data-en="CGA 4 colours">CGA 4 色</button></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="ar-pb-r"></td><td class="ar-pb-l"></td></tr>
+      </tbody>
+    </table>
+    <div class="ar-sel" aria-hidden="true"></div>
+  </div>
+  <div class="ar-pop">
+    <figure>
+      <div class="ar-obj"><img alt=""><i class="ar-rot"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <figcaption><span class="ar-pop-name"></span><span class="ar-pop-group"></span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 簡介的參考頁、作者頁是獨立的分頁：references.html、author.html（從簡介選 REFERENCES、AUTHOR 進去，js/pages.js 換頁） -->
+
+<!-- 簡介的內容（舊的暫時頁，現在簡介已經沒有入口，只有開發者模式和 D2_index.html#menu-about-info 進得去；內容由 screens/menu/js/about.js 依語言填入） -->
+<section class="screen hub mn" id="menu-about-info" data-cycle="off">
+  <div class="mn-stage" data-w="1672" data-h="941">
+    <div class="ab-body"></div>
+  </div>
+</section>
+
+<!-- 背景音樂（js/bgm.js）：七個地區各一首，在「設定 → 聲音」選；loop 播完重來，preload="none" 選到才讀檔（不拖慢網頁打開）。
+     檔案放在 audio/，檔名照下面的 src（mp3）。還沒放的那首，聲音頁會標「未放音樂」。 -->
+<audio class="bgm" data-region="mondstadt" src="audio/mondstadt.mp3" loop preload="none" title="蒙德"></audio>
+<audio class="bgm" data-region="liyue" src="audio/liyue.mp3" loop preload="none" title="璃月"></audio>
+<audio class="bgm" data-region="inazuma" src="audio/inazuma.mp3" loop preload="none" title="稻妻"></audio>
+<audio class="bgm" data-region="sumeru" src="audio/sumeru.mp3" loop preload="none" title="須彌"></audio>
+<audio class="bgm" data-region="fontaine" src="audio/fontaine.mp3" loop preload="none" title="楓丹"></audio>
+<audio class="bgm" data-region="natlan" src="audio/natlan.mp3" loop preload="none" title="納塔"></audio>
+<audio class="bgm" data-region="nodkrai" src="audio/nodkrai.mp3" loop preload="none" title="挪德卡萊"></audio>
+
+<!-- 切換畫面時的黑幕 -->
+<div id="veil" aria-hidden="true"></div>
+
+<!-- 共用的設定（語言、音量、互動；全域名稱 Settings）：要在所有程式之前 -->
+<script src="js/settings.js"></script>
+<!-- 換到別的 HTML 檔（參考、作者頁；全域名稱 Pages）：淡到黑再換頁，設定接在網址後面帶過去 -->
+<script src="js/pages.js"></script>
+<!-- 開發者模式（全域名稱 Dev，Ctrl + Shift + D）：調整選單文字的位置、內容、顏色、深淺。要在 js/show.js 之前（鍵盤要先收到） -->
+<script src="js/dev.js"></script>
+<!-- 畫面切換器：要在所有 .screen 之後、所有畫面的程式之前 -->
+<script src="js/show.js"></script>
+<!-- 選單的音效（全域名稱 Sound） -->
+<script src="js/sound.js"></script>
+<!-- 全站的背景音樂（全域名稱 BGM）：上面那七個 <audio> -->
+<script src="js/bgm.js"></script>
+<!-- 可拖動切線和把手的共用外觀（畫風交換、偏振片、Cut-in 都用；全域名稱 Grip） -->
+<script src="js/grip.js"></script>
+
+<!-- 1–3. 畫風交換（全域名稱 SW）：資料 → 引擎 → 角色設定（最後一個檔案會建立三組畫面） -->
+<script src="screens/swap/js/ascii-hutao.js"></script>
+<script src="screens/swap/js/hit-hutao.js"></script>
+<script src="screens/swap/js/hit-vesna.js"></script>
+<script src="screens/swap/js/hit-mizuki.js"></script>
+<script src="screens/swap/js/engine.js"></script>
+<script src="screens/swap/js/chars.js"></script>
+
+<!-- 4–8. 偏振片（全域名稱 PZ）：共用程式 → 五組的設定（最後一個檔案會建立五組畫面） -->
+<script src="screens/polarizer/js/main.js"></script>
+<script src="screens/polarizer/js/config.js"></script>
+
+<!-- 9. Cut-in（全域名稱 CI） -->
+<script src="screens/cutin/js/util.js"></script>
+<script src="screens/cutin/js/chars.js"></script>
+<script src="screens/cutin/js/styles.js"></script>
+<script src="screens/cutin/js/fan.js"></script>
+<script src="screens/cutin/js/main.js"></script>
+
+<!-- 選單（全域名稱 MN）：共用 → 各畫面 -->
+<script src="screens/menu/js/common.js"></script>
+<script src="screens/menu/js/title.js"></script>
+<script src="screens/menu/js/settings.js"></script>
+<script src="screens/menu/js/language.js"></script>
+<script src="screens/menu/js/sound-stairs.js"></script>
+<script src="screens/menu/js/sound.js"></script>
+<script src="screens/menu/js/interaction.js"></script>
+<script src="screens/menu/js/about.js"></script>
+<script src="screens/menu/js/about-art.js"></script>
+<script src="screens/menu/js/about-interaction.js"></script>
+<script src="screens/menu/js/about-card.js"></script>
+
+</body>
+</html>

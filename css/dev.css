@@ -1,0 +1,65 @@
+/* 開發者模式（js/dev.js，Ctrl + Shift + D）：選取框和右邊的面板。沒打開時這裡的規則都不起作用。 */
+
+/* 打開時選單元素不收滑鼠（不觸發懸停、點擊）；js/dev.js 找游標下是哪段文字的那一瞬間加上 dev-hit 暫時打開 */
+html.dev-on .mn * { pointer-events: none !important; }
+html.dev-on.dev-hit .mn * { pointer-events: auto !important; }
+html.dev-on .mn { cursor: crosshair; }
+
+.dev-hover { outline: 1px dashed #4de1ff !important; outline-offset: 2px; }
+.dev-selected { outline: 2px solid #ff3dd2 !important; outline-offset: 2px; }
+
+#dev-panel {
+  display: none;
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 1000;                           /* 比轉場黑幕（100）高 */
+  width: 320px;
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(12, 10, 24, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+  color: #eee;
+  font: 13px/1.5 "Microsoft JhengHei", "Noto Sans TC", "PingFang TC", sans-serif;
+  pointer-events: auto;
+  -webkit-user-select: text;
+  user-select: text;
+  touch-action: auto;
+}
+html.dev-on #dev-panel { display: block; }
+#dev-panel.left { right: auto; left: 12px; }
+
+#dev-panel .dev-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+#dev-panel .dev-head b { flex: 1; color: #ff3dd2; font-size: 14px; }
+#dev-panel .dev-row { display: flex; align-items: center; gap: 6px; margin: 5px 0; }
+#dev-panel .dev-row > label { flex: 0 0 34px; color: #aaa; }
+#dev-panel .dev-sep { height: 1px; margin: 8px 0; background: rgba(255, 255, 255, 0.15); }
+#dev-panel .dev-target { margin: 4px 0; color: #4de1ff; word-break: break-all; }
+#dev-panel .dev-note { margin: 0 0 4px 40px; color: #ffcf6b; font-size: 12px; }
+#dev-panel .dev-unit { color: #aaa; font-size: 12px; white-space: nowrap; }
+#dev-panel .dev-help { margin-top: 6px; color: #999; font-size: 12px; }
+#dev-panel .dev-btns { margin: 6px 0 0 40px; }
+#dev-panel .dev-edit { display: none; }
+#dev-panel.has-sel .dev-edit { display: block; }
+
+#dev-panel select,
+#dev-panel input,
+#dev-panel textarea,
+#dev-panel button {
+  font: inherit;
+  color: #eee;
+  background: #1f1b33;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 3px;
+}
+#dev-panel select { flex: 1; padding: 2px 4px; }
+#dev-panel textarea { flex: 1; width: 100%; box-sizing: border-box; resize: vertical; padding: 3px 5px; }
+#dev-panel input[type="number"] { width: 64px; padding: 2px 4px; }
+#dev-panel input[type="color"] { width: 44px; height: 24px; padding: 0 2px; }
+#dev-panel input[type="range"] { flex: 1; }
+#dev-panel button { padding: 2px 8px; cursor: pointer; }
+#dev-panel button:hover { background: #2e2850; }
+#dev-panel .dev-out { display: block; margin-top: 4px; font: 12px/1.45 Consolas, "Courier New", monospace; color: #cfe; }

@@ -1,0 +1,23 @@
+/* 偏振片：五組畫面（#polar-math、#polar-web、#polar-lens、#polar-craft、#polar-draft）
+   共用同一套樣式，所有規則都限定在 .polar 底下 */
+
+/* 16:9 畫面框：大小和位置由 js/main.js 的 layout() 設定，其餘留黑邊 */
+.polar {
+  position: fixed;
+  overflow: hidden;
+  background: #000;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.polar > canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: default;
+}

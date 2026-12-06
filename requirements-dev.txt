@@ -1,0 +1,12 @@
+# 只有重新產生素材、跑測試時需要；開網頁不需要任何套件。
+#   pip install -r requirements-dev.txt
+# Playwright 用電腦上已安裝的 Chrome（channel='chrome'），不用另外下載瀏覽器。
+
+numpy
+Pillow
+scipy
+playwright                                          # 截圖與驗收測試（各畫面的 dev/）
+fonttools                                           # screens/swap/dev/build.py：名字大字的字型輪廓；screens/menu/dev/build_assets.py：標題字型子集化
+brotli                                              # screens/menu/dev/build_assets.py：輸出 woff2 字型
+vtracer                                             # screens/swap/dev/build.py：Vesna 的 SVG 向量化
+line2func @ git+https://github.com/far9100/Line-to-function   # screens/polarizer/dev/gen_math.py：線條變函數

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<!-- 簡介的參考頁：獨立的分頁。從 D2_index.html 的簡介選 REFERENCES 進來，左下角的 BACK（一般的 <a> 連結）回到 D2_index.html 的簡介。
+     頁首的字、BACK 的樣子和作者頁（author.html）共用：screens/menu/style.css 的「簡介的參考頁、作者頁」；漫畫本身是同一個檔案的「參考頁的漫畫」。
+     文字的翻譯和 D2_index.html 一樣：中文寫在原本的位置，日文、英文寫在 data-ja / data-en；語言由 D2_index.html 換頁時帶過來（js/settings.js）。
+     D2_index.html 改了檔名的話，要一起改下面 BACK 的 href。 -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title data-ja="参考 · 同図異画" data-en="References · One Image, Many Styles">參考 · 同圖異畫</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="screens/menu/style.css">
+<link rel="preload" as="image" href="images/menu/title.jpg">
+</head>
+<body>
+
+<!-- 參考作品排成漫畫：三頁（選單・畫風交換、偏振片、Cut-in），每一格是一張參考的原作，點圖開作品頁，點格子角落的說明框開畫師的主頁（都開新分頁）。
+     .rf-page 裡的格子由 screens/menu/dev/build_refs.py 產生（裁圖、寫進 refs:begin 和 refs:end 之間），要改格子改那支程式再跑一次。
+     換頁：頁尾的 ‹ ›、← →（screens/menu/js/references.js）。 -->
+<section class="screen hub mn ap rf" id="menu-about-ref" data-cycle="off">
+  <div class="mn-stage" data-w="1672" data-h="941"></div>
+  <div class="rf-sheet" role="region" aria-label="參考" data-aria-ja="参考" data-aria-en="References">
+    <div class="rf-pages">
+      <!-- refs:begin -->
+      <div class="rf-page on" data-page="1">
+        <a class="rf-p" href="https://www.pixiv.net/artworks/144864757" target="_blank" rel="noopener" style="left:30px;top:30px;width:470px;height:830px;clip-path:polygon(0.0px 0.0px, 470.0px 0.0px, 450.0px 830.0px, 0.0px 830.0px)" aria-label="胡桃（まぐねっと）" data-aria-ja="胡桃（まぐねっと）" data-aria-en="Hu Tao (まぐねっと)"><img src="images/menu/refs/hutao.webp" width="680" height="1201" alt="" decoding="async"><svg class="rf-frame" viewBox="0 0 470 830" aria-hidden="true"><polygon points="0.0,0.0 470.0,0.0 450.0,830.0 0.0,830.0"/></svg></a>
+        <a class="rf-cap" href="https://www.pixiv.net/users/96316285" target="_blank" rel="noopener" style="left:44px;bottom:95px"><span class="rf-char" data-ja="胡桃" data-en="Hu Tao">胡桃</span><b>まぐねっと</b><i>pixiv</i></a>
+        <a class="rf-p" href="https://www.pixiv.net/artworks/149453497" target="_blank" rel="noopener" style="left:504px;top:30px;width:600px;height:488px;clip-path:polygon(12.0px 0.0px, 588.0px 0.0px, 599.8px 487.8px, 0.7px 468.2px)" aria-label="Vesna（もちもちマンゴー）" data-aria-ja="ヴェスナ（もちもちマンゴー）" data-aria-en="Vesna (もちもちマンゴー)"><img src="images/menu/refs/vesna.webp" width="960" height="781" alt="" decoding="async"><svg class="rf-frame" viewBox="0 0 600 488" aria-hidden="true"><polygon points="12.0,0.0 588.0,0.0 599.8,487.8 0.7,468.2"/></svg></a>
+        <a class="rf-cap" href="https://www.pixiv.net/users/119184943" target="_blank" rel="noopener" style="left:519px;bottom:457px"><span class="rf-char" data-ja="ヴェスナ" data-en="Vesna">Vesna</span><b>もちもちマンゴー</b><i>pixiv</i></a>
+        <a class="rf-p" href="https://www.pixiv.net/artworks/133249331" target="_blank" rel="noopener" style="left:496px;top:514px;width:616px;height:346px;clip-path:polygon(8.3px 0.1px, 608.1px 19.8px, 616.0px 346.0px, 0.0px 346.0px)" aria-label="伊涅芙（碳基马克兔）" data-aria-ja="イネファ（碳基马克兔）" data-aria-en="Ineffa (碳基马克兔)"><img src="images/menu/refs/ineffa.webp" width="986" height="554" alt="" decoding="async"><svg class="rf-frame" viewBox="0 0 616 346" aria-hidden="true"><polygon points="8.3,0.1 608.1,19.8 616.0,346.0 0.0,346.0"/></svg></a>
+        <a class="rf-cap" href="https://www.pixiv.net/users/22662626" target="_blank" rel="noopener" style="left:510px;bottom:95px"><span class="rf-char" data-ja="イネファ" data-en="Ineffa">伊涅芙</span><b>碳基马克兔</b><i>pixiv</i></a>
+        <a class="rf-p" href="https://www.pixiv.net/artworks/90015173" target="_blank" rel="noopener" style="left:1108px;top:30px;width:534px;height:278px;clip-path:polygon(0.0px 0.0px, 534.0px 0.0px, 534.0px 258.0px, 6.7px 277.8px)" aria-label="刻晴（Vardan）" data-aria-ja="刻晴（Vardan）" data-aria-en="Keqing (Vardan)"><img src="images/menu/refs/keqing.webp" width="854" height="445" alt="" decoding="async"><svg class="rf-frame" viewBox="0 0 534 278" aria-hidden="true"><polygon points="0.0,0.0 534.0,0.0 534.0,258.0 6.7,277.8"/></svg></a>
+        <a class="rf-cap" href="https://www.pixiv.net/users/4346254" target="_blank" rel="noopener" style="left:1129px;bottom:647px"><span class="rf-char" data-ja="刻晴" data-en="Keqing">刻晴</span><b>Vardan</b><i>pixiv</i></a>
+        <a class="rf-p" href="https://www.pixiv.net/artworks/151644677" target="_blank" rel="noopener" style="left:1115px;top:304px;width:527px;height:556px;clip-path:polygon(0.1px 19.8px, 527.0px 0.0px, 527.0px 556.0px, 13.0px 556.0px)" aria-label="夢見月瑞希（りちぃ）" data-aria-ja="夢見月瑞希（りちぃ）" data-aria-en="Yumemizuki Mizuki (りちぃ)"><img src="images/menu/refs/mizuki.webp" width="774" height="817" alt="" decoding="async"><svg class="rf-frame" viewBox="0 0 527 556" aria-hidden="true"><polygon points="0.1,19.8 527.0,0.0 527.0,556.0 13.0,556.0"/></svg></a>
+        <a class="rf-cap" href="https://www.pixiv.net/users/103904168" target="_blank" rel="noopener" style="left:1142px;bottom:95px"><span class="rf-char" data-ja="夢見月瑞希" data-en="Yumemizuki Mizuki">夢見月瑞希</span><b>りちぃ</b><i>pixiv</i></a>
+      </div>
+      <div class="rf-page" data-page="2">
+        <a class="rf-p" href="https://www.pixiv.net/artworks/97059528" target="_blank" rel="noopener" style="left:30px;top:30px;width:312px;height:830px;clip-path:polygon(0.0px 0.0px, 292.0px 0.0px, 312.0px 830.0px, 0.0px 830.0px)" aria-label="甘雨（Leviathan）" data-aria-ja="甘雨（Leviathan）" data-aria-en="Ganyu (Leviathan)"><img src="images/menu/refs/ganyu.webp" width="451" height="1200" alt="" decoding="async"><svg class="rf-frame" viewBox="0 0 312 830" aria-hidden="true"><polygon points="0.0,0.0 292.0,0.0 312.0,830.0 0.0,830.0"/></svg></a>
+        <a class="rf-cap" href="https://www.pixiv.net/users/27350443" target="_blank" rel="noopener" style="left:44px;bottom:95px"><span class="rf-char" data-ja="甘雨" data-en="Ganyu">甘雨</span><b>Leviathan</b><i>pixiv</i></a>
+        <a class="rf-p" href="https://www.pixiv.net/artworks/95598924" target="_blank" rel="noopener" style="left:338px;top:30px;width:444px;height:830px;clip-path:polygon(0.0px 0.0px, 444.0px 0.0px, 424.0px 830.0px, 20.0px 830.0px)" aria-label="申鶴（Leviathan）" data-aria-ja="申鶴（Leviathan）" data-aria-en="Shenhe (Leviathan)"><img src="images/menu/refs/shenhe.webp" width="642" height="1200" alt="" decoding="async"><svg class="rf-frame" viewBox="0 0 444 830" aria-hidden="true"><polygon points="0.0,0.0 444.0,0.0 424.0,830.0 20.0,830.0"/></svg></a>
+        <a class="rf-cap" href="https://www.pixiv.net/users/27350443" target="_blank" rel="noopener" style="left:372px;bottom:95px"><span class="rf-char" data-ja="申鶴" data-en="Shenhe">申鶴</span><b>Leviathan</b><i>pixiv</i></a>
+        <a class="rf-p" href="https://www.pixiv.net/artworks/147179441" target="_blank" rel="noopener" style="left:787px;top:30px;width:855px;height:432px;clip-path:polygon(11.0px 0.0px, 855.0px 0.0px, 855.0px 410.0px, 0.6px 431.8px)" aria-label="桑多涅（梦爱酱）" data-aria-ja="サンドローネ（梦爱酱）" data-aria-en="Sandrone (梦爱酱)"><img src="images/menu/refs/sandrone.webp" width="1077" height="544" alt="" decoding="async"><svg class="rf-frame" viewBox="0 0 855 432" aria-hidden="true"><polygon points="11.0,0.0 855.0,0.0 855.0,410.0 0.6,431.8"/></svg></a>
+        <a class="rf-cap" href="https://www.pixiv.net/users/84513919" target="_blank" rel="noopener" style="left:802px;bottom:493px"><span class="rf-char" data-ja="サンドローネ" data-en="Sandrone">桑多涅</span><b>梦爱酱</b><i>pixiv</i></a>
+        <a class="rf-p" href="https://www.pixiv.net/artworks/145931813" target="_blank" rel="noopener" style="left:778px;top:467px;width:430px;height:393px;clip-path:polygon(9.2px 10.8px, 429.5px 0.1px, 420.0px 393.0px, 0.0px 393.0px)" aria-label="哥倫比婭（葉鶏(ばとり)）" data-aria-ja="コロンビーナ（葉鶏(ばとり)）" data-aria-en="Columbina (葉鶏(ばとり))"><img src="images/menu/refs/columbina.webp" width="531" height="485" alt="" decoding="async"><svg class="rf-frame" viewBox="0 0 430 393" aria-hidden="true"><polygon points="9.2,10.8 429.5,0.1 420.0,393.0 0.0,393.0"/></svg></a>
+        <a class="rf-cap" href="https://www.pixiv.net/users/52834410" target="_blank" rel="noopener" style="left:792px;bottom:95px"><span class="rf-char" data-ja="コロンビーナ" data-en="Columbina">哥倫比婭</span><b>葉鶏(ばとり)</b><i>pixiv</i></a>
+        <a class="rf-p" href="https://www.pixiv.net/artworks/151344860" target="_blank" rel="noopener" style="left:1214px;top:456px;width:428px;height:404px;clip-path:polygon(9.5px 10.7px, 428.0px 0.0px, 428.0px 404.0px, 0.0px 404.0px)" aria-label="茜特菈莉（砂粒shali）" data-aria-ja="シトラリ（砂粒shali）" data-aria-en="Citlali (砂粒shali)"><img src="images/menu/refs/citlali.webp" width="685" height="647" alt="" decoding="async"><svg class="rf-frame" viewBox="0 0 428 404" aria-hidden="true"><polygon points="9.5,10.7 428.0,0.0 428.0,404.0 0.0,404.0"/></svg></a>
+        <a class="rf-cap" href="https://www.pixiv.net/users/97217031" target="_blank" rel="noopener" style="left:1228px;bottom:95px"><span class="rf-char" data-ja="シトラリ" data-en="Citlali">茜特菈莉</span><b>砂粒shali</b><i>pixiv</i></a>
+      </div>
+      <div class="rf-page" data-page="3">
+        <a class="rf-p" href="https://www.pixiv.net/artworks/152778619" target="_blank" rel="noopener" style="left:30px;top:30px;width:480px;height:830px;clip-path:polygon(0.0px 0.0px, 480.0px 0.0px, 460.0px 830.0px, 0.0px 830.0px)" aria-label="珊瑚宮心海（一米八的长腿咸鱼）" data-aria-ja="珊瑚宮心海（一米八的长腿咸鱼）" data-aria-en="Sangonomiya Kokomi (一米八的长腿咸鱼)"><img src="images/menu/refs/kokomi.webp" width="675" height="1167" alt="" decoding="async"><svg class="rf-frame" viewBox="0 0 480 830" aria-hidden="true"><polygon points="0.0,0.0 480.0,0.0 460.0,830.0 0.0,830.0"/></svg></a>
+        <a class="rf-cap" href="https://www.pixiv.net/users/131560613" target="_blank" rel="noopener" style="left:44px;top:44px"><span class="rf-char" data-ja="珊瑚宮心海" data-en="Sangonomiya Kokomi">珊瑚宮心海</span><b>一米八的长腿咸鱼</b><i>pixiv</i></a>
+        <a class="rf-p" href="https://www.pixiv.net/artworks/152778619" target="_blank" rel="noopener" style="left:506px;top:30px;width:506px;height:830px;clip-path:polygon(20.0px 0.0px, 486.0px 0.0px, 506.0px 830.0px, 0.0px 830.0px)" aria-label="菈烏瑪（一米八的长腿咸鱼）" data-aria-ja="ラウマ（一米八的长腿咸鱼）" data-aria-en="Lauma (一米八的长腿咸鱼)"><img src="images/menu/refs/lauma.webp" width="675" height="1107" alt="" decoding="async"><svg class="rf-frame" viewBox="0 0 506 830" aria-hidden="true"><polygon points="20.0,0.0 486.0,0.0 506.0,830.0 0.0,830.0"/></svg></a>
+        <a class="rf-cap" href="https://www.pixiv.net/users/131560613" target="_blank" rel="noopener" style="left:540px;top:44px"><span class="rf-char" data-ja="ラウマ" data-en="Lauma">菈烏瑪</span><b>一米八的长腿咸鱼</b><i>pixiv</i></a>
+        <a class="rf-p rf-video" href="https://www.bilibili.com/video/BV15EHe6yEYs" target="_blank" rel="noopener" style="left:1008px;top:30px;width:634px;height:408px;clip-path:polygon(0.0px 0.0px, 634.0px 0.0px, 634.0px 386.0px, 9.8px 407.7px)" aria-label="bilibili 影片 BV15EHe6yEYs（笨蛋星神）" data-aria-ja="bilibili 動画 BV15EHe6yEYs（笨蛋星神）" data-aria-en="bilibili video BV15EHe6yEYs (笨蛋星神)"><span class="rf-play" aria-hidden="true"></span><span class="rf-vid-id">BV15EHe6yEYs</span><span class="rf-vid-what" data-ja="ポーズの参考" data-en="Pose reference">姿勢參考</span><svg class="rf-frame" viewBox="0 0 634 408" aria-hidden="true"><polygon points="0.0,0.0 634.0,0.0 634.0,386.0 9.8,407.7"/></svg></a>
+        <a class="rf-cap" href="https://space.bilibili.com/1229245441" target="_blank" rel="noopener" style="left:1032px;bottom:517px"><b>笨蛋星神</b><i>bilibili</i></a>
+        <div class="rf-p rf-note" style="left:1018px;top:432px;width:624px;height:428px;clip-path:polygon(0.2px 21.7px, 624.0px 0.0px, 624.0px 428.0px, 10.0px 428.0px)"><p data-ja="Cut-in のほかのキャラクター（雷電将軍、神里綾華、宵宮、ニィロウ、エスコフィエ）は AI ツールで生成し、ポーズは上の動画を参考にしました。" data-en="The other Cut-in characters (Raiden Shogun, Kamisato Ayaka, Yoimiya, Nilou, Escoffier) were generated with AI tools, with poses based on the video above.">Cut-in 的其他角色（雷電將軍、神里綾華、宵宮、妮露、愛可菲）以 AI 工具生成，姿勢參考上面的影片。</p><p data-ja="構図だけを参考にしてキャラクターを入れ替えたところは、キャラクターの姿を『原神』の公式立ち絵に合わせています。" data-en="Where only the composition was borrowed and the character swapped, the character follows the official Genshin Impact artwork.">只參考構圖、換了角色的地方，角色的樣子參考《原神》的官方立繪。</p><p class="rf-fine" data-ja="キャラクターの著作権は HoYoverse／miHoYo に帰属します。非営利の授業課題です。" data-en="Characters © HoYoverse / miHoYo. A non-commercial class assignment.">角色著作權屬於 HoYoverse／米哈遊。本作品為非營利課堂作業。</p><svg class="rf-frame" viewBox="0 0 624 428" aria-hidden="true"><polygon points="0.2,21.7 624.0,0.0 624.0,428.0 10.0,428.0"/></svg></div>
+      </div>
+      <!-- refs:end -->
+    </div>
+    <footer class="rf-foot">
+      <a class="ap-back" href="D2_index.html#menu-about"><span class="ap-back-en">BACK</span><span class="ap-back-sub" data-ja="戻る" data-en="">返回</span></a>
+      <div class="rf-head">
+        <h2 class="ap-en">REFERENCES</h2>
+        <p class="ap-sub" data-ja="参考" data-en="">參考</p>
+        <p class="rf-lead" data-ja="以下の作品の構図を参考にしました。絵をクリックで作品、名前で絵師のページへ。" data-en="The compositions draw on these works. Click a picture for the work, a name for the artist.">以下作品的構圖都有參考。點圖看作品，點名字看畫師的頁面。</p>
+      </div>
+      <nav class="rf-nav" aria-label="換頁" data-aria-ja="ページ" data-aria-en="Pages">
+        <button type="button" class="rf-prev" aria-label="上一頁" data-aria-ja="前のページ" data-aria-en="Previous page"></button>
+        <span class="rf-num"><b class="rf-cur">1</b> / 3</span>
+        <span class="rf-chs">
+          <span class="rf-ch on" data-ja="メニュー・画風スワップ" data-en="Menu · Style Swap">選單・畫風交換</span>
+          <span class="rf-ch" data-ja="偏光フィルム" data-en="Polarizer">偏振片</span>
+          <span class="rf-ch">Cut-in</span>
+        </span>
+        <button type="button" class="rf-next" aria-label="下一頁" data-aria-ja="次のページ" data-aria-en="Next page"></button>
+      </nav>
+    </footer>
+  </div>
+</section>
+
+<!-- 背景音樂（js/bgm.js）：七個地區各一首，在「設定 → 聲音」選；loop 播完重來，preload="none" 選到才讀檔（不拖慢網頁打開）。
+     檔案放在 audio/，檔名照下面的 src（mp3）。還沒放的那首，聲音頁會標「未放音樂」。 -->
+<audio class="bgm" data-region="mondstadt" src="audio/mondstadt.mp3" loop preload="none" title="蒙德"></audio>
+<audio class="bgm" data-region="liyue" src="audio/liyue.mp3" loop preload="none" title="璃月"></audio>
+<audio class="bgm" data-region="inazuma" src="audio/inazuma.mp3" loop preload="none" title="稻妻"></audio>
+<audio class="bgm" data-region="sumeru" src="audio/sumeru.mp3" loop preload="none" title="須彌"></audio>
+<audio class="bgm" data-region="fontaine" src="audio/fontaine.mp3" loop preload="none" title="楓丹"></audio>
+<audio class="bgm" data-region="natlan" src="audio/natlan.mp3" loop preload="none" title="納塔"></audio>
+<audio class="bgm" data-region="nodkrai" src="audio/nodkrai.mp3" loop preload="none" title="挪德卡萊"></audio>
+
+<!-- 換頁時的黑幕：一打開是黑的，背景圖好了才淡入（js/pages.js） -->
+<div id="veil" class="on" aria-hidden="true"></div>
+
+<script src="js/settings.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/show.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/bgm.js"></script>
+<script src="screens/menu/js/common.js"></script>
+<script src="screens/menu/js/about-page.js"></script>
+<script src="screens/menu/js/references.js"></script>
+
+</body>
+</html>

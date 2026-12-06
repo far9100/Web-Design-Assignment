@@ -1,0 +1,13 @@
+# 本機設定
+.claude/
+
+# Python 快取
+__pycache__/
+*.pyc
+
+# 檢查用的輸出（可由 dev/ 的腳本重新產生）
+screens/*/dev/build/
+screens/*/dev/preview/
+
+# 老師的作業說明
+*.pptx
