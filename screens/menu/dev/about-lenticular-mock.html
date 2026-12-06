@@ -1,0 +1,119 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: BM; src: url("FONT_URL") format("woff2"); font-weight: 400 900; }
+html, body { margin: 0; background: #000; }
+#stage { position: relative; width: 1672px; height: 941px; overflow: hidden;
+  background: radial-gradient(110% 90% at 50% 40%, #f3f0f6 0%, #dcd7e3 70%, #c8c1d2 100%); }
+.wrap { position: absolute; perspective: 2200px; }
+.card { position: absolute; inset: 0; border-radius: 26px; overflow: hidden; transform-style: preserve-3d;
+  box-shadow: 0 2px 0 rgba(255,255,255,.7) inset, 0 30px 50px rgba(50,30,70,.35), 0 6px 12px rgba(50,30,70,.25); }
+.card svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hint { position: absolute; font-family: BM; font-weight: 700; letter-spacing: 6px; color: #6a6078; font-size: 18px; }
+.dots span { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #b9b0c6; margin: 0 8px; }
+.dots span.on { background: #d0507e; }
+</style></head>
+<body><div id="stage"></div>
+<script>
+var NS = 'http://www.w3.org/2000/svg', IMG = 'IMG/';
+var CJK = '"Noto Serif TC", serif';
+var uid = 0;
+function el(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+/* 一張光柵卡：frames 每一張 = { img, view:[x,y,w,h] (原圖 1600×900 上看哪一塊), word, en, wordPos }，
+   t 在 0..n-1 之間（1.4 = 第 1 張和第 2 張交錯，第 2 張佔每條紋的 40%） */
+function lenticular(box, W, H, frames, t, opt) {
+  opt = opt || {};
+  var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H }, box), defs = el('defs', {}, svg), id = 'c' + (uid++);
+  var i = Math.max(0, Math.min(frames.length - 1, Math.floor(t))), j = Math.min(frames.length - 1, i + 1), f = t - i;
+  var P = opt.period || 9;   // 光柵一條的寬度
+  // 條紋遮罩：每條裡面右邊 f 的比例露出下一張
+  var pat = el('pattern', { id: id + 'p', width: P, height: 10, patternUnits: 'userSpaceOnUse' }, defs);
+  el('rect', { x: P * (1 - f), y: 0, width: P * f, height: 10, fill: '#fff' }, pat);
+  var m = el('mask', { id: id + 'm', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H }, defs);
+  el('rect', { width: W, height: H, fill: 'url(#' + id + 'p)' }, m);
+  function frame(fr, parent) {
+    var g = el('g', {}, parent);
+    el('rect', { width: W, height: H, fill: fr.bg || '#f4f0f6' }, g);
+    var v = fr.view, k = Math.max(W / v[2], H / v[3]);
+    el('image', { href: IMG + fr.img + '.webp', x: -v[0] * k, y: -v[1] * k, width: 1600 * k, height: 900 * k }, g);
+    if (fr.word) {
+      var p = fr.wordPos;
+      el('text', { x: p[0], y: p[1], 'font-family': CJK, 'font-weight': 900, 'font-size': p[2], fill: '#fff', stroke: fr.ink || '#2a1c34', 'stroke-width': p[2] * 0.09,
+        'paint-order': 'stroke', 'letter-spacing': p[2] * 0.06 }, g).textContent = fr.word;
+      el('text', { x: p[0] + 6, y: p[1] + p[2] * 0.36, 'font-family': 'BM', 'font-weight': 700, 'font-size': Math.max(18, p[2] * 0.17), fill: '#fff', stroke: fr.ink || '#2a1c34', 'stroke-width': Math.max(18, p[2] * 0.17) * 0.2,
+        'paint-order': 'stroke', 'letter-spacing': 5 }, g).textContent = fr.en;
+    }
+    return g;
+  }
+  frame(frames[i], svg);
+  if (f > 0.001 && j !== i) { var gj = frame(frames[j], svg); gj.setAttribute('mask', 'url(#' + id + 'm)'); }
+  // 光柵的凸條：每條一道亮、一道暗
+  var rp = el('pattern', { id: id + 'r', width: P, height: 10, patternUnits: 'userSpaceOnUse' }, defs);
+  var lg = el('linearGradient', { id: id + 'rg', x1: 0, x2: 1, y1: 0, y2: 0 }, defs);
+  [[0, '#000', .16], [.35, '#fff', .0], [.55, '#fff', .22], [.75, '#fff', 0], [1, '#000', .16]].forEach(function (s) { el('stop', { offset: s[0], 'stop-color': s[1], 'stop-opacity': s[2] }, lg); });
+  el('rect', { width: P, height: 10, fill: 'url(#' + id + 'rg)' }, rp);
+  el('rect', { width: W, height: H, fill: 'url(#' + id + 'r)' }, svg);
+  // 彩虹反光：位置跟著角度 t 移動
+  var sx = (t / Math.max(1, frames.length - 1));
+  var sg = el('linearGradient', { id: id + 's', x1: 0, y1: 0, x2: 1, y2: .6 }, defs);
+  var c0 = sx * 1.2 - .35;
+  [[c0, '#ffffff', 0], [c0 + .08, '#9ff3ff', .28], [c0 + .14, '#fff6a8', .34], [c0 + .2, '#ffb3e6', .28], [c0 + .3, '#ffffff', 0]].forEach(function (s) {
+    el('stop', { offset: Math.max(0, Math.min(1, s[0])), 'stop-color': s[1], 'stop-opacity': s[2] }, sg); });
+  el('rect', { width: W, height: H, fill: 'url(#' + id + 's)', style: 'mix-blend-mode:screen' }, svg);
+  // 塑膠邊
+  el('rect', { x: 3, y: 3, width: W - 6, height: H - 6, rx: 23, fill: 'none', stroke: 'rgba(255,255,255,.55)', 'stroke-width': 3 }, svg);
+  return svg;
+}
+function card(x, y, w, h, rotY, rotX, scale) {
+  var wr = document.createElement('div'); wr.className = 'wrap';
+  wr.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;';
+  var c = document.createElement('div'); c.className = 'card';
+  c.style.transform = 'rotateY(' + rotY + 'deg) rotateX(' + (rotX || 0) + 'deg) scale(' + (scale || 1) + ')';
+  wr.appendChild(c); document.getElementById('stage').appendChild(wr); return c;
+}
+var q = location.hash.slice(1).split('-'), mode = q[0] || 'A';
+var stage = document.getElementById('stage');
+if (mode === 'A') {
+  // 一張大卡：拖動 = 轉角度，風信子的畫風和字一起變：參考 → 交互 → 美術 → 作者
+  var t = +(q[1] || 1);
+  var W = 1360, H = 765, POS = [70, 640, 190];
+  var FR = [
+    { img: 'hyacine-line',   view: [40, 30, 1520, 855],  word: '參考', en: 'REFERENCES',  wordPos: POS },
+    { img: 'hyacine-full',   view: [70, 45, 1480, 832],  word: '交互', en: 'INTERACTION', wordPos: POS },
+    { img: 'hyacine-poster', view: [100, 55, 1440, 810], word: '美術', en: 'ART',         wordPos: POS },
+    { img: 'hyacine-riso',   view: [130, 70, 1400, 787], word: '作者', en: 'AUTHOR',      wordPos: POS }
+  ];
+  var rot = (t - 1.5) * -7;
+  lenticular(card(156, 60, W, H, rot, 0), W, H, FR, t);
+  var hint = document.createElement('div'); hint.className = 'hint'; hint.style.cssText = 'left:0;right:0;text-align:center;top:860px';
+  hint.innerHTML = '← DRAG &nbsp;·&nbsp; 拖動 →<div class="dots" style="margin-top:14px">' + FR.map(function (f, i) { return '<span class="' + (Math.round(t) === i ? 'on' : '') + '"></span>'; }).join('') + '</div>';
+  stage.appendChild(hint);
+} else {
+  // 四張卡，每張一個角色、一個選項；滑鼠移上去卡片轉一點，從原圖翻成另一種畫風、露出大字
+  var sel = +(q[1] || 0), tt = q[2] !== undefined ? +q[2] : 1;
+  var W2 = 340, H2 = 560, GAP = 44, X0 = (1672 - 4 * W2 - 3 * GAP) / 2;
+  var CARDS = [
+    { ch: 'castorice',  face: [960, 400],  alt: 'line',   word: '參考', en: 'REFERENCES',  ink: '#2c2448' },
+    { ch: 'firefly',    face: [1120, 430], alt: 'riso',   word: '交互', en: 'INTERACTION', ink: '#173c3d' },
+    { ch: 'hyacine',    face: [1120, 500], alt: 'poster', word: '美術', en: 'ART',         ink: '#5a1d36' },
+    { ch: 'silverwolf', face: [1150, 330], alt: 'neon',   word: '作者', en: 'AUTHOR',      ink: '#22234a' }
+  ];
+  CARDS.forEach(function (c, i) {
+    var on = i === sel, vw = 500, vh = vw * H2 / W2;
+    var view = [Math.max(0, Math.min(1600 - vw, c.face[0] - vw / 2)), Math.max(0, Math.min(900 - vh, c.face[1] - vh * 0.36)), vw, vh];
+    var pos = [26, H2 - 70, 112];
+    var fr = [
+      { img: c.ch + '-full', view: view, word: c.word, en: c.en, wordPos: [24, H2 - 46, 70], ink: c.ink },
+      { img: c.ch + '-' + c.alt, view: [view[0] + 25, view[1] + 40, vw * .9, vh * .9], word: c.word, en: c.en, wordPos: pos, ink: c.ink }
+    ];
+    var x = X0 + i * (W2 + GAP), y = on ? 150 : 190;
+    var el2 = card(x, y, W2, H2, on ? -14 : 0, on ? 4 : 0, on ? 1.08 : 1);
+    lenticular(el2, W2, H2, fr, on ? tt : 0, { period: 7 });
+    if (!on) el2.style.filter = 'saturate(.85) brightness(.97)';
+  });
+}
+Promise.all([document.fonts.load('700 20px BM'), document.fonts.load('900 60px "Noto Serif TC"', '交互美術參考作者')])
+  .then(function () { return new Promise(function (r) { setTimeout(r, 900); }); })
+  .then(function () { document.title = 'ready'; });
+</script>
+</body></html>

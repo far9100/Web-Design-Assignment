@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- 簡介的預渲染：銀髮角色伸出的手中甩出四個按鈕。網址後面加 #A ～ #E 換做法，#X-dbg 顯示手的位置。 -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: BM; src: url("../fonts/bodoni-moda.woff2") format("woff2"); font-weight: 400 900; }
+html, body { margin: 0; background: #000; }
+#st { position: relative; width: 1672px; height: 941px; overflow: hidden; background: url("src/about-hand.webp") 0 0 / 1672px 941px; font-family: "Noto Serif TC", "Source Han Serif TC", "PMingLiU", serif; }
+svg { position: absolute; inset: 0; }
+.it { position: absolute; transform-origin: 50% 50%; }
+.zh { font-weight: 900; letter-spacing: .08em; }
+.en { font-family: BM; font-weight: 700; letter-spacing: .3em; }
+</style></head>
+<body><div id="st"><svg id="s" width="1672" height="941" viewBox="0 0 1672 941"></svg></div>
+<script>
+var NS = 'http://www.w3.org/2000/svg';
+var h = location.hash.slice(1).split('-'), V = h[0] || 'A', DBG = h[1] === 'dbg';
+var O = [1035, 455];                       // 手掌中心
+var WORDS = [['參考', 'REFERENCES'], ['交互', 'INTERACTION'], ['美術', 'ART'], ['作者', 'AUTHOR']];
+var SEL = 1;
+var st = document.getElementById('st'), svg = document.getElementById('s');
+function el(tag, at, par) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); (par || svg).appendChild(e); return e; }
+function div(html, css) { var d = document.createElement('div'); d.className = 'it'; d.innerHTML = html; Object.assign(d.style, css); st.appendChild(d); return d; }
+var defs = el('defs', {});
+defs.innerHTML =
+  '<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f0ff" stop-opacity=".95"/><stop offset=".45" stop-color="#b9a8f0" stop-opacity=".55"/><stop offset="1" stop-color="#6d5bc4" stop-opacity=".75"/></linearGradient>' +
+  '<linearGradient id="glassOn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#e2d8ff" stop-opacity=".9"/><stop offset="1" stop-color="#9c86ec" stop-opacity=".9"/></linearGradient>' +
+  '<linearGradient id="trail" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#e9e2ff" stop-opacity="0"/><stop offset="1" stop-color="#e9e2ff" stop-opacity=".55"/></linearGradient>' +
+  '<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+  '<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>';
+function trail(x, y, w0, w1, op) {        // 從手到 (x,y) 的一道漸細的光
+  var dx = x - O[0], dy = y - O[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+  var g = el('linearGradient', { id: 'tr' + x + y, gradientUnits: 'userSpaceOnUse', x1: O[0], y1: O[1], x2: x, y2: y }, defs);
+  el('stop', { offset: 0, 'stop-color': '#e9e2ff', 'stop-opacity': 0 }, g);
+  el('stop', { offset: 1, 'stop-color': '#f3efff', 'stop-opacity': op }, g);
+  el('polygon', { points: [O[0] + nx * w0, O[1] + ny * w0, x + nx * w1, y + ny * w1, x - nx * w1, y - ny * w1, O[0] - nx * w0, O[1] - ny * w0].join(' '), fill: 'url(#tr' + x + y + ')', filter: 'url(#soft)' });
+}
+function arcTrail(x, y, bend, w, op) {    // 彎的光軌
+  var mx = (O[0] + x) / 2, my = (O[1] + y) / 2, dx = x - O[0], dy = y - O[1], L = Math.hypot(dx, dy);
+  var cx = mx - dy / L * bend, cy = my + dx / L * bend;
+  var g = el('linearGradient', { id: 'at' + x + y, gradientUnits: 'userSpaceOnUse', x1: O[0], y1: O[1], x2: x, y2: y }, defs);
+  el('stop', { offset: 0, 'stop-color': '#e9e2ff', 'stop-opacity': 0 }, g);
+  el('stop', { offset: 1, 'stop-color': '#f6f2ff', 'stop-opacity': op }, g);
+  el('path', { d: 'M' + O + ' Q' + cx + ',' + cy + ' ' + x + ',' + y, fill: 'none', stroke: 'url(#at' + x + y + ')', 'stroke-width': w, 'stroke-linecap': 'round', filter: 'url(#soft)' });
+}
+function shard(cx, cy, s, rot, on) {      // 水晶碎片（六邊形的不規則片）
+  var P = [[-1, -.35], [-.35, -.62], [.75, -.48], [1, .1], [.4, .6], [-.7, .5]];
+  var g = el('g', { transform: 'translate(' + cx + ',' + cy + ') rotate(' + rot + ') scale(' + s + ')' });
+  var pts = P.map(function (p) { return [p[0] * 150, p[1] * 120]; });
+  el('polygon', { points: pts.join(' '), fill: on ? 'url(#glassOn)' : 'url(#glass)', stroke: on ? '#fff' : '#e8e2ff', 'stroke-width': on ? 3 : 1.5, filter: on ? 'url(#glow)' : '' }, g);
+  el('polyline', { points: [pts[1], [10, -20], pts[3]].join(' '), fill: 'none', stroke: '#fff', 'stroke-opacity': .5, 'stroke-width': 1.2 }, g);
+  el('polyline', { points: [[10, -20], pts[4]].join(' '), fill: 'none', stroke: '#fff', 'stroke-opacity': .3, 'stroke-width': 1 }, g);
+  return g;
+}
+function label(x, y, i, size, color, rot, sub) {
+  return div('<div class="zh" style="font-size:' + size + 'px;line-height:1;color:' + color + '">' + WORDS[i][0] + '</div>' +
+    (sub === false ? '' : '<div class="en" style="font-size:' + Math.round(size * .2) + 'px;margin-top:' + Math.round(size * .14) + 'px;color:' + color + ';opacity:.85">' + WORDS[i][1] + '</div>'),
+    { left: x + 'px', top: y + 'px', transform: 'translate(-50%,-50%) rotate(' + (rot || 0) + 'deg)', textAlign: 'center', whiteSpace: 'nowrap' });
+}
+
+if (V === 'A') {        // 水晶碎片：四片碎片沿著弧線甩出去，越遠越大（朝鏡頭飛）
+  var A = [[700, 205, .62, -14], [470, 360, .9, 8], [285, 590, 1.05, -6], [590, 770, .78, 12]];
+  A.forEach(function (a, i) { arcTrail(a[0], a[1], 60 - i * 40, i === SEL ? 10 : 5, i === SEL ? .7 : .35); });
+  A.forEach(function (a, i) { shard(a[0], a[1], a[2], a[3], i === SEL); label(a[0], a[1], i, 74 * a[2], i === SEL ? '#2a1d5c' : '#fff', a[3] * .6); });
+}
+if (V === 'B') {        // 卡牌：從手中扇形飛出四張直立的卡
+  var B = [[760, 230, -24, .78], [560, 380, -10, .95], [380, 560, 6, 1.1], [610, 760, 22, .86]];
+  B.forEach(function (b, i) { trail(b[0], b[1], 2, 40 * b[3], i === SEL ? .35 : .18); });
+  B.forEach(function (b, i) {
+    var on = i === SEL, w = 170 * b[3], hh = 260 * b[3];
+    div('<div style="position:absolute;inset:8px;border:1px solid rgba(255,255,255,' + (on ? .9 : .5) + ');border-radius:6px"></div>' +
+      '<div class="zh" style="position:absolute;left:0;right:0;top:22%;font-size:' + 64 * b[3] + 'px;line-height:1.05;writing-mode:vertical-rl;margin:auto;height:60%;display:flex;align-items:center;justify-content:center;color:' + (on ? '#2a1d5c' : '#fff') + '">' + WORDS[i][0] + '</div>' +
+      '<div class="en" style="position:absolute;left:0;right:0;bottom:10%;text-align:center;font-size:' + 11 * b[3] + 'px;color:' + (on ? '#2a1d5c' : '#e9e2ff') + '">' + WORDS[i][1] + '</div>',
+      { left: b[0] - w / 2 + 'px', top: b[1] - hh / 2 + 'px', width: w + 'px', height: hh + 'px', borderRadius: '10px', transform: 'rotate(' + b[2] + 'deg)',
+        background: on ? 'linear-gradient(150deg,#fff,#d9cdff 60%,#a996f0)' : 'linear-gradient(150deg,rgba(150,130,230,.55),rgba(60,45,130,.75))',
+        boxShadow: on ? '0 0 40px rgba(220,210,255,.8), 0 20px 40px rgba(0,0,0,.5)' : '0 14px 30px rgba(0,0,0,.45)', border: '1px solid rgba(255,255,255,.35)', backdropFilter: 'blur(3px)' });
+  });
+}
+if (V === 'C') {        // 光軌字：沒有框，字本身被甩出去，後面拖著光
+  var C = [[640, 190, 76], [430, 370, 104], [300, 590, 92], [600, 775, 80]];
+  C.forEach(function (c, i) { trail(c[0] + 40, c[1], 1, c[2] * .32, i === SEL ? .55 : .25); });
+  C.forEach(function (c, i) {
+    var d = label(c[0], c[1], i, c[2], i === SEL ? '#fff' : 'rgba(225,215,255,.72)', 0);
+    d.style.textShadow = i === SEL ? '0 0 18px rgba(220,205,255,.95), 0 0 40px rgba(170,140,255,.7)' : '0 0 10px rgba(120,100,220,.6)';
+  });
+}
+if (V === 'D') {        // 玻璃長片：四片細長的玻璃從手掌放射出去，像刀光一樣，字沿著玻璃寫
+  var D = [[-152, 640], [-168, 700], [-186, 690], [-205, 620]];
+  D.forEach(function (d, i) {
+    var on = i === SEL, a = d[0] * Math.PI / 180, L = d[1], w = on ? 92 : 74, r0 = 120;
+    var g = el('g', { transform: 'translate(' + O + ') rotate(' + d[0] + ')' });
+    el('polygon', { points: [r0, -w * .2, r0 + L * .2, -w / 2, r0 + L, -w * .38, r0 + L + 50, 0, r0 + L, w * .5, r0 + L * .15, w * .3].join(' '),
+      fill: on ? 'url(#glassOn)' : 'url(#glass)', stroke: '#fff', 'stroke-opacity': on ? 1 : .6, 'stroke-width': on ? 2.5 : 1.2, filter: on ? 'url(#glow)' : '' }, g);
+    var tx = O[0] + Math.cos(a) * (r0 + L * .62), ty = O[1] + Math.sin(a) * (r0 + L * .62);
+    var flip = Math.abs(d[0]) > 90 ? d[0] + 180 : d[0];
+    var dd = div('<span class="zh" style="font-size:' + (on ? 58 : 48) + 'px;color:' + (on ? '#2a1d5c' : '#fff') + '">' + WORDS[i][0] + '</span>' +
+      '<span class="en" style="font-size:' + (on ? 16 : 13) + 'px;margin-left:18px;color:' + (on ? '#2a1d5c' : '#f0ebff') + '">' + WORDS[i][1] + '</span>',
+      { left: tx + 'px', top: ty + 'px', transform: 'translate(-50%,-50%) rotate(' + flip + 'deg)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'baseline' });
+  });
+}
+if (V === 'E') {        // 環繞：四顆水晶圓章沿著以手為圓心的弧排開，選中的那顆放大、外面一圈光環
+  var R = 610, E = [-142, -163, -184, -205];
+  el('path', { d: 'M' + (O[0] + R * Math.cos(-132 * Math.PI / 180)) + ',' + (O[1] + R * Math.sin(-132 * Math.PI / 180)) + ' A' + R + ',' + R + ' 0 0 0 ' + (O[0] + R * Math.cos(-215 * Math.PI / 180)) + ',' + (O[1] + R * Math.sin(-215 * Math.PI / 180)),
+    fill: 'none', stroke: '#e9e2ff', 'stroke-opacity': .35, 'stroke-width': 1.5, 'stroke-dasharray': '2 9' });
+  E.forEach(function (e, i) {
+    var on = i === SEL, a = e * Math.PI / 180, x = O[0] + R * Math.cos(a), y = O[1] + R * Math.sin(a), r = on ? 96 : 74;
+    if (on) el('circle', { cx: x, cy: y, r: r + 16, fill: 'none', stroke: '#fff', 'stroke-opacity': .7, 'stroke-width': 1.5, filter: 'url(#glow)' });
+    el('circle', { cx: x, cy: y, r: r, fill: on ? 'url(#glassOn)' : 'url(#glass)', stroke: '#fff', 'stroke-opacity': on ? 1 : .55, 'stroke-width': on ? 2.5 : 1.2, filter: on ? 'url(#glow)' : '' });
+    label(x, y, i, on ? 56 : 44, on ? '#2a1d5c' : '#fff', 0);
+  });
+}
+if (DBG) { el('circle', { cx: O[0], cy: O[1], r: 10, fill: 'red' }); }
+</script></body></html>

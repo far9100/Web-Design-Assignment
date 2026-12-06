@@ -1,0 +1,102 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: BM; src: url("FONT_URL") format("woff2"); font-weight: 400 900; }
+html, body { margin: 0; background: #000; }
+</style></head>
+<body>
+<svg id="s" width="1672" height="941" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="70%" cy="40%" r="90%"><stop offset="0" stop-color="#221b3c"/><stop offset="1" stop-color="#110e20"/></radialGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="drop" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="0" stdDeviation="12" flood-color="#0b0618" flood-opacity=".8"/></filter>
+    <filter id="tglow" x="-10%" y="-20%" width="120%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#000" flood-opacity=".75"/></filter>
+  </defs>
+  <rect width="1672" height="941" fill="url(#bg)"/>
+  <g id="regions"></g>
+  <g id="blades"></g>
+  <image href="IMG_URL" x="0" y="0" width="1672" height="941" filter="url(#drop)"/>
+  <g id="texts"></g>
+</svg>
+<script>
+var W = 1672, H = 941, NS = 'http://www.w3.org/2000/svg';
+var SEL = +(location.hash.slice(1) || 0);
+var GOLD = '#f3c96b';
+// 刀光：照參考圖（原畫）的位置換算到 1672×941（同一張圖，量劍尖與項鍊對位：x' = 1.423x − 9.8, y' = 1.423y + 18.7）
+var BL = {
+  A: [[111, 0], [817, 941]],     // 左上往右下的長刀光，從頭髮後面穿過
+  B: [[0, 662], [1469, 0]],      // 左下往右上，從頭後面穿出
+  C: [[1321, 0], [1654, 941]]    // 右邊那道
+};
+var HALF = 11;                   // 刀光半寬：文字被切到刀光的邊緣
+// side(line, p) > 0 = 線的右手邊（沿線方向）
+function side(L, p) { var a = L[0], b = L[1]; return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]); }
+function clip(poly, L, sgn, off) {        // 保留 sgn*side >= off*len 的那半邊
+  var a = L[0], b = L[1], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  var f = function (p) { return sgn * side(L, p) / len - off; };
+  var out = [];
+  for (var i = 0; i < poly.length; i++) {
+    var p = poly[i], q = poly[(i + 1) % poly.length], fp = f(p), fq = f(q);
+    if (fp >= 0) out.push(p);
+    if ((fp >= 0) !== (fq >= 0)) { var t = fp / (fp - fq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+  }
+  return out;
+}
+function region(sides, off) {
+  var p = [[-80, -80], [W + 80, -80], [W + 80, H + 80], [-80, H + 80]];
+  for (var k in sides) p = clip(p, BL[k], sides[k], off);
+  return p;
+}
+function pts(p) { return p.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '); }
+// 每個選項佔一塊被刀光切出來的空間；字盡量大，角落被刀光切掉
+// A 向下：右手邊 = 畫面左側 → sides A:+1 表示在 A 的左邊；B 向右上：右手邊 = 下方
+var OPT = [
+  { zh: '語言', en: 'LANGUAGE', sides: { A: -1, B: -1, C: +1 }, x: 336, y: 22, size: 292, dir: 'h', sub: ['B', 700, -1] },
+  { zh: '聲音', en: 'SOUND', sides: { A: +1, B: +1 }, x: 18, y: 640, size: 300, dir: 'h', sub: ['B', 470, 1] },
+  { zh: '互動', en: 'INTERACTION', sides: { A: +1, B: -1 }, x: 22, y: 70, size: 190, dir: 'v', sub: ['A', 330, 1] },
+  { zh: '返回', en: 'BACK', sides: { C: -1 }, x: 1478, y: 300, size: 150, dir: 'v', sub: ['C', 720, 1] }
+];
+function el(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+var s = document.getElementById('s'), defs = s.querySelector('defs');
+var R = document.getElementById('regions'), B = document.getElementById('blades'), T = document.getElementById('texts');
+Promise.all([document.fonts.load('900 100px BM'), document.fonts.load('900 100px "Noto Serif TC"', '語言聲音互動返回')]).then(function () {
+  OPT.forEach(function (o, i) {
+    var on = i === SEL;
+    var rp = region(o.sides, 0), cp = region(o.sides, HALF);
+    el('polygon', { points: pts(rp), fill: '#6b3f9e', opacity: on ? .28 : 0 }, R);
+    var c = el('clipPath', { id: 'r' + i }, defs); el('polygon', { points: pts(cp) }, c);
+    var g = el('g', { 'clip-path': 'url(#r' + i + ')' }, T);
+    var st = { 'font-family': 'Noto Serif TC', 'font-weight': 900, 'font-size': o.size,
+      fill: on ? GOLD : 'rgba(17,12,32,.82)', stroke: on ? 'none' : '#e9ddff', 'stroke-width': 2, filter: on ? 'url(#tglow)' : '' };
+    o.zh.split('').forEach(function (ch, k) {
+      var a = Object.assign({}, st);
+      if (o.dir === 'h') { a.x = o.x + k * o.size; a.y = o.y + o.size * 0.88; }
+      else { a.x = o.x; a.y = o.y + k * o.size + o.size * 0.88; }
+      el('text', a, g).textContent = ch;
+    });
+    var sub = { 'font-family': 'BM', 'font-weight': 700, 'font-size': 22, 'letter-spacing': 7, fill: on ? GOLD : '#e9ddff', opacity: on ? 1 : .8, filter: 'url(#tglow)' };
+    // 英文小字沿著刀光的邊走：[哪道刀光, 沿線位置(x 或 y), 哪一側]
+    var L = BL[o.sub[0]], a0 = L[0], b0 = L[1], dx = b0[0] - a0[0], dy = b0[1] - a0[1], n = Math.hypot(dx, dy);
+    var steep = Math.abs(dy) > Math.abs(dx), t = steep ? (o.sub[1] - a0[1]) / dy : (o.sub[1] - a0[0]) / dx;
+    var px = a0[0] + dx * t, py = a0[1] + dy * t, ang = Math.atan2(dy, dx) * 180 / Math.PI;
+    if (ang > 90 || ang < -90) ang += 180;
+    var nx = -dy / n, ny = dx / n; if (ny * o.sub[2] < 0) { nx = -nx; ny = -ny; }
+    var d = o.sub[2] > 0 ? 34 : 20;
+    sub.x = 0; sub.y = 0; sub['text-anchor'] = 'middle';
+    sub.transform = 'translate(' + (px + nx * d).toFixed(1) + ' ' + (py + ny * d).toFixed(1) + ') rotate(' + ang.toFixed(2) + ')';
+    el('text', sub, T).textContent = o.en;
+  });
+  // 刀光：參考圖量到 白芯約 8px、一側帶洋紅邊、外圈幾乎沒有暈（換算約 ×1.42）
+  Object.keys(BL).forEach(function (k) {
+    var L = BL[k], a = L[0], b = L[1], dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy);
+    var ex = dx / n * 200, ey = dy / n * 200, x1 = a[0] - ex, y1 = a[1] - ey, x2 = b[0] + ex, y2 = b[1] + ey;
+    var hot = OPT.some(function (o, i) { return i === SEL && o.sides[k]; });
+    var nx = -dy / n * 4, ny = dx / n * 4;
+    el('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: '#a45cf0', 'stroke-width': 46, opacity: hot ? .45 : .28, filter: 'url(#soft)' }, B);
+    el('line', { x1: x1 + nx, y1: y1 + ny, x2: x2 + nx, y2: y2 + ny, stroke: '#d68ae8', 'stroke-width': 20 }, B);
+    el('line', { x1: x1 - nx * .5, y1: y1 - ny * .5, x2: x2 - nx * .5, y2: y2 - ny * .5, stroke: '#fff6ff', 'stroke-width': hot ? 12 : 10 }, B);
+  });
+  document.title = 'ready';
+});
+</script>
+</body></html>

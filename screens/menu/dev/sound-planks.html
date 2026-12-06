@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>聲音頁的台階（預先渲染用）</title>
+<!-- 給 render_stairs.py 用：一次只畫一階金色台階（透明背景），截圖存成 images/menu/stairs/plank-N.webp。
+     網址加 ?k=N 只畫第 N 階；不加就八階一起畫（直接打開這頁可以看全部的樣子）。
+     畫法照原型（dev/src/sound-stairs.zip）：半透明的暖金色面（前緣亮、往後變淡）、面下一團柔光、前緣和左端一條極細的亮線；
+     第 1–3 階伸進光帶裡，右端淡出。會動的反光不畫在圖裡，由網頁另外疊（screens/menu/js/sound.js）。 -->
+<style>
+  html, body { margin: 0; background: transparent; }
+  svg { display: block; width: 1672px; height: 941px; }
+</style>
+</head>
+<body>
+<svg id="svg" viewBox="0 0 1672 941">
+  <defs>
+    <filter id="soft" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="hair" x="-10%" y="-200%" width="120%" height="500%">
+      <feGaussianBlur stdDeviation="1.6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+<script src="../js/sound-stairs.js"></script>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('svg'), defs = svg.querySelector('defs');
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function pts(a) { return a.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
+  var N = SoundStairs.COUNT, T = SoundStairs.treads(N);
+  var only = new URLSearchParams(location.search).get('k');
+
+  function drawPlank(p, depth, id) {
+    var FL = p.FL, FR = p.FR, BR = p.BR, BL = p.BL;
+    var grad = el('linearGradient', { id: id, gradientUnits: 'userSpaceOnUse',
+      x1: (FL[0] + FR[0]) / 2, y1: (FL[1] + FR[1]) / 2, x2: (BL[0] + BR[0]) / 2, y2: (BL[1] + BR[1]) / 2 }, defs);
+    el('stop', { offset: 0, 'stop-color': '#ffcf9c', 'stop-opacity': 0.68 }, grad);
+    el('stop', { offset: 0.45, 'stop-color': '#f9a86c', 'stop-opacity': 0.5 }, grad);
+    el('stop', { offset: 1, 'stop-color': '#e07a4c', 'stop-opacity': 0.22 }, grad);
+    var g = el('g', {}, svg);
+    if (p.fadeR) {
+      var m = el('mask', { id: id + 'm', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 1672, height: 941 }, defs);
+      var mg = el('linearGradient', { id: id + 'mg', gradientUnits: 'userSpaceOnUse', x1: FL[0], y1: 0, x2: FR[0], y2: 0 }, defs);
+      el('stop', { offset: 0, 'stop-color': '#fff' }, mg);
+      el('stop', { offset: 0.72, 'stop-color': '#fff' }, mg);
+      el('stop', { offset: 1, 'stop-color': '#000' }, mg);
+      el('rect', { x: 0, y: 0, width: 1672, height: 941, fill: 'url(#' + id + 'mg)' }, m);
+      g.setAttribute('mask', 'url(#' + id + 'm)');
+    }
+    el('ellipse', { cx: (FL[0] + FR[0]) / 2, cy: (FL[1] + FR[1]) / 2 + 6, rx: (FR[0] - FL[0]) * 0.5, ry: 10 + 26 * (1 - depth),
+                    fill: '#ff9d4e', opacity: 0.45, filter: 'url(#soft)' }, g);
+    el('polygon', { points: pts([FL, FR, BR, BL]), fill: 'url(#' + id + ')' }, g);
+    var w = (0.6 + 1.4 * (1 - depth)).toFixed(2);
+    el('polyline', { points: pts([BL, FL, FR]), fill: 'none', stroke: '#fff6e4', 'stroke-opacity': 0.9, 'stroke-width': w, 'stroke-linejoin': 'round', filter: 'url(#hair)' }, g);
+    el('polyline', { points: pts([BL, BR, FR]), fill: 'none', stroke: '#fff6e4', 'stroke-opacity': 0.3, 'stroke-width': w, 'stroke-linejoin': 'round' }, g);
+  }
+  for (var k = N - 1; k >= 0; k--) if (only == null || +only === k) drawPlank(T[k], k / (N - 1), 'g' + k);
+  window.BOXES = T.map(SoundStairs.box);       // render_stairs.py 讀這個來裁圖
+})();
+</script>
+</body>
+</html>

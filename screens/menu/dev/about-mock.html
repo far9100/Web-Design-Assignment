@@ -1,0 +1,67 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: BM; src: url("FONT_URL") format("woff2"); font-weight: 400 900; }
+html, body { margin: 0; background: #000; }
+</style></head>
+<body>
+<svg id="s" width="1672" height="941" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#2a2236"/><stop offset="1" stop-color="#0f0c15"/></radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/>
+      <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .05 0"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feDropShadow dx="6" dy="14" stdDeviation="12" flood-color="#000" flood-opacity=".6"/></filter>
+    <filter id="shHi" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feDropShadow dx="14" dy="34" stdDeviation="22" flood-color="#000" flood-opacity=".7"/></filter>
+    <filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="8"/>
+      <feColorMatrix values="0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .45  0 0 0 .07 0"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+  </defs>
+  <rect width="1672" height="941" fill="url(#bg)"/>
+  <rect width="1672" height="941" fill="#fff" filter="url(#grain)"/>
+  <g id="cards"></g>
+</svg>
+<script>
+var NS = 'http://www.w3.org/2000/svg', SEL = +(location.hash.slice(1) || 0);
+var IMG = 'IMG_DIR/layer-';
+var CJK = '"Noto Serif TC", serif';
+// 拍立得：相片 300×300，白框 左右上 22、下 104
+var PW = 360, PAD = 24, BOT = 116, CW = PW + PAD * 2, CH = PW + PAD + BOT;
+// layer：polar-craft 的第幾層（0 原圖、1 剪紙、2 十字繡、3 彩繪玻璃、4 刮畫）；crop：原圖上的正方形 [x, y, 邊長]
+var CARDS = [
+  { zh: '交互', en: 'INTERACTION', layer: 1, style: '剪紙 · Paper cut',        crop: [450, 70, 560],  cx: 290,  cy: 400, rot: -10 },
+  { zh: '美術', en: 'ART',         layer: 3, style: '彩繪玻璃 · Stained glass', crop: [500, 90, 500],  cx: 665,  cy: 545, rot: 6 },
+  { zh: '參考', en: 'REFERENCES',  layer: 0, style: '原圖 · Original',         crop: [330, 20, 820],  cx: 1020, cy: 395, rot: -5 },
+  { zh: '作者', en: 'AUTHOR',      layer: 4, style: '刮畫 · Scratch art',       crop: [540, 130, 430], cx: 1385, cy: 540, rot: 9 }
+];
+function el(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+var G = document.getElementById('cards');
+Promise.all([document.fonts.load('700 40px BM'), document.fonts.load('900 60px "Noto Serif TC"', '交互美術參考作者')]).then(function () {
+  var order = CARDS.map(function (c, i) { return i; }).filter(function (i) { return i !== SEL; }).concat([SEL]);
+  order.forEach(function (i) {
+    var c = CARDS[i], on = i === SEL;
+    var rot = on ? c.rot * 0.25 : c.rot, sc = on ? 1.1 : 1, dy = on ? -26 : 0;
+    var g = el('g', { transform: 'translate(' + c.cx + ',' + (c.cy + dy) + ') rotate(' + rot + ') scale(' + sc + ')', opacity: 1 }, G);
+    var x0 = -CW / 2, y0 = -CH / 2;
+    el('rect', { x: x0, y: y0, width: CW, height: CH, fill: '#f6f3ec', filter: on ? 'url(#shHi)' : 'url(#sh)' }, g);
+    el('rect', { x: x0, y: y0, width: CW, height: CH, fill: '#fff', filter: 'url(#paper)' }, g);
+    var ph = el('svg', { x: x0 + PAD, y: y0 + PAD, width: PW, height: PW, viewBox: c.crop[0] + ' ' + c.crop[1] + ' ' + c.crop[2] + ' ' + c.crop[2], preserveAspectRatio: 'xMidYMid slice' }, g);
+    el('image', { href: IMG + c.layer + '.jpg', x: 0, y: 0, width: 1672, height: 941 }, ph);
+    el('rect', { x: x0 + PAD, y: y0 + PAD, width: PW, height: PW, fill: 'none', stroke: 'rgba(0,0,0,.18)', 'stroke-width': 1 }, g);
+    // 白框下方：大字（中文）、英文小字、角落的畫風名（像在相片邊寫的筆記）
+    var by = y0 + PAD + PW;
+    el('text', { x: x0 + PAD + 2, y: by + 76, 'font-family': CJK, 'font-weight': 900, 'font-size': 66, fill: on ? '#2a1838' : '#3b3342', 'letter-spacing': 4 }, g).textContent = c.zh;
+    el('text', { x: x0 + CW - PAD, y: by + 46, 'text-anchor': 'end', 'font-family': 'BM', 'font-weight': 700, 'font-size': 18, 'letter-spacing': 3, fill: on ? '#b0457a' : '#8a8090' }, g).textContent = c.en;
+    el('text', { x: x0 + CW - PAD, y: by + 74, 'text-anchor': 'end', 'font-family': CJK, 'font-weight': 500, 'font-size': 15, fill: '#9a909e' }, g).textContent = c.style;
+    // 紙膠帶
+    var tape = el('rect', { x: -52, y: y0 - 16, width: 104, height: 32, fill: on ? 'rgba(240,150,190,.75)' : 'rgba(225,215,200,.55)', transform: 'rotate(' + (i % 2 ? 4 : -5) + ' 0 ' + y0 + ')' }, g);
+    if (!on) el('rect', { x: x0, y: y0, width: CW, height: CH, fill: '#0f0c15', opacity: .25 }, g);
+  });
+  document.title = 'ready';
+});
+</script>
+</body></html>

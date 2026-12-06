@@ -1,0 +1,127 @@
+<!doctype html>
+<!-- 簡介的預渲染（第二輪）：刮畫畫風的伸手角色（images/menu/about.webp，build_assets.py --about 產生），
+     手中甩出四個按鈕，按鈕和主選單同一種樣式（Bodoni 粗體英文大字 + 右上角小中文，選中的墊粉紅帶子）。#A ～ #E 換做法。 -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: BM; src: url("../fonts/bodoni-moda.woff2") format("woff2"); font-weight: 400 900; }
+html, body { margin: 0; background: #000; }
+#st { position: relative; width: 1672px; height: 941px; overflow: hidden; background: url("../../../images/menu/about.webp") 0 0 / 1672px 941px; }
+svg { position: absolute; inset: 0; }
+.it { position: absolute; display: flex; align-items: flex-start; gap: 12px; white-space: nowrap; color: #fff; isolation: isolate; }
+.it .en { font-family: var(--en-font, BM); font-weight: var(--en-weight, 900); font-stretch: var(--en-stretch, 100%); line-height: .8; letter-spacing: .01em; }
+.it .sub { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; font-weight: 700; letter-spacing: .1em; }
+.it.on::before { content: ""; position: absolute; inset: -26% -40px -22% -34px; z-index: -1; background: #ff3d8a; }
+/* D：沒選中的字是刮出來的（斜向排線、彩虹色） */
+.it.scr .en { color: transparent; background: var(--rb); -webkit-background-clip: text; background-clip: text;
+  -webkit-mask: repeating-linear-gradient(125deg, #000 0 1.6px, transparent 1.6px 6px); mask: repeating-linear-gradient(125deg, #000 0 1.6px, transparent 1.6px 6px); }
+.it.scr .en::after { content: attr(data-t); position: absolute; inset: 0; }
+.it.scr .ol { position: absolute; left: 0; top: 0; font-family: var(--en-font, BM); font-weight: var(--en-weight, 900); font-stretch: var(--en-stretch, 100%); line-height: .8; letter-spacing: .01em; color: transparent; -webkit-text-stroke: 1.6px var(--c); }
+.it.scr .sub { color: var(--c); }
+/* D 選中：整條帶子都刮開，露出底下的彩虹（跟背景同一種顏色），字是沒刮掉的黑色 */
+.it.on.scr-on { padding: .22em 40px .16em 34px; }   /* 帶子算在自己的框裡，排版量大小時才量得到 */
+.it.on.scr-on::before { inset: 0; background: var(--rb); box-shadow: 0 0 18px var(--c); }
+.it.on.scr-on { color: #07050c; }
+</style></head>
+<body><div id="st"><svg id="s" width="1672" height="941" viewBox="0 0 1672 941"></svg></div>
+<script>
+var NS = 'http://www.w3.org/2000/svg';
+var HS = location.hash.slice(1).split('-'), V = HS[0] || 'A', FONT = HS[1] || (V === 'F' ? 'rock' : 'bodoni');
+// 英文字體候選（D 用）：Bodoni 的細線（A、U 的一邊）在排線裡看不清楚，換成筆畫粗細一致的字
+var FONTS = { bodoni: 'BM', rock: '"Rockwell Extra Bold", "Rockwell", serif', bahn: 'Bahnschrift', frank: '"Franklin Gothic Heavy", "Franklin Gothic", sans-serif', black: '"Arial Black", sans-serif' };
+var FW = { bodoni: 900, rock: 700, bahn: 700, frank: 400, black: 900 };
+document.documentElement.style.setProperty('--en-font', FONTS[FONT]);
+document.documentElement.style.setProperty('--en-weight', FW[FONT]);
+if (FONT === 'bahn') document.documentElement.style.setProperty('--en-stretch', '87.5%');
+var O = [1150, 470];                     // 手掌中心
+var WORDS = [['REFERENCES', '參考'], ['INTERACTION', '交互'], ['ART', '美術'], ['AUTHOR', '作者']];
+var SEL = HS[2] !== undefined ? +HS[2] : 1;
+var st = document.getElementById('st'), svg = document.getElementById('s');
+function el(tag, at, par) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); (par || svg).appendChild(e); return e; }
+// 一個按鈕：(x,y) 是錨點；anchor 'r' = 右端中點釘在 (x,y)（字朝手那邊讀過去），'l' = 左端中點
+function item(i, x, y, rot, fs, anchor, extra) {
+  var d = document.createElement('div');
+  d.className = 'it' + (i === SEL ? ' on' : '') + (extra ? ' ' + extra : '');
+  d.innerHTML = '<span class="en" style="font-size:' + fs + 'px;position:relative">' + WORDS[i][0] + '</span><span class="sub" style="font-size:' + Math.round(fs * .22) + 'px;margin-top:' + Math.round(fs * -.07) + 'px">' + WORDS[i][1] + '</span>';
+  var r = anchor === 'r';
+  d.style.left = x + 'px'; d.style.top = y + 'px';
+  d.style.transformOrigin = (r ? '100%' : '0') + ' 50%';
+  d.style.transform = 'translate(' + (r ? '-100%' : '0') + ',-50%) rotate(' + rot + 'deg)';
+  st.appendChild(d);
+  return d;
+}
+function polar(a, r) { a = a * Math.PI / 180; return [O[0] + Math.cos(a) * r, O[1] + Math.sin(a) * r]; }
+function rb(h) { return 'hsl(' + h + ',85%,60%)'; }
+
+if (V === 'A') {        // 放射：像主選單插在月亮上一樣，四個字沿著從手掌出去的半徑排開，右端靠著指尖
+  var A = [[204, 360, 72], [190, 345, 64], [174, 330, 104], [158, 345, 86]];
+  A.forEach(function (a, i) { var p = polar(a[0], a[1]); item(i, p[0], p[1], a[0] - 180, a[2], 'r'); });
+}
+if (V === 'B') {        // 甩出飛散：四個字被甩出去，角度不一、越遠越大，後面拖著刮出來的彩虹細線
+  var B = [[690, 175, -14, 58], [540, 345, 9, 72], [395, 555, -5, 118], [640, 770, 16, 90]];
+  B.forEach(function (b, i) {
+    var dx = b[0] - O[0], dy = b[1] - O[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+    for (var k = -2; k <= 2; k++) {
+      var g = el('linearGradient', { id: 'g' + i + k, gradientUnits: 'userSpaceOnUse', x1: O[0] - dx * .55, y1: O[1] - dy * .55, x2: b[0] + 60, y2: b[1] }, svg);
+      el('stop', { offset: 0, 'stop-color': rb(120 - i * 25), 'stop-opacity': 0 }, g);
+      el('stop', { offset: 1, 'stop-color': rb(120 - i * 25), 'stop-opacity': .8 }, g);
+      var o = k * 9, s = .32 + Math.abs(k) * .05;
+      el('line', { x1: O[0] - dx * s + nx * o, y1: O[1] - dy * s + ny * o, x2: b[0] + dx * .05 + nx * o * 1.4, y2: b[1] + dy * .05 + ny * o * 1.4, stroke: 'url(#g' + i + k + ')', 'stroke-width': 1.3 });
+    }
+  });
+  B.forEach(function (b, i) { var d = item(i, b[0], b[1], b[2], b[3], 'l'); d.style.transform = 'translate(-50%,-50%) rotate(' + b[2] + 'deg)'; d.style.transformOrigin = '50% 50%'; });
+}
+if (V === 'C') {        // 平行斜排：像主選單的 SETTINGS／ABOUT，四行同一個斜度，右端沿著一條斜線排到手邊
+  var C = [[860, 205, 76], [800, 345, 66], [760, 520, 118], [720, 680, 90]];
+  C.forEach(function (c, i) { item(i, c[0], c[1], -12, c[2], 'r'); });
+}
+if (V === 'D') {        // 刮出來的字：放射排法；沒選中的字跟背景一樣是刮出來的彩虹排線；選中的那條整片刮開、露出彩虹，字是黑的
+  var D = [[207, 340, 92, 125], [191, 325, 82, 150], [173, 310, 132, 175], [154, 325, 108, 205]];
+  var MAXW = [560, 540, 400, 500];     // 字的最大寬度：字體比較寬的時候縮小，不要跑出畫面
+  D.forEach(function (a, i) {
+    var p = polar(a[0], a[1]), on = i === SEL;
+    var fs = a[2], probe = item(i, -9999, 0, 0, fs, 'r'), w = probe.querySelector('.en').offsetWidth; probe.remove();
+    if (w > MAXW[i]) fs = Math.floor(fs * MAXW[i] / w);
+    a[2] = fs;
+    var d = item(i, p[0], p[1], a[0] - 180, fs, 'r', on ? 'scr-on' : 'scr');
+    d.style.setProperty('--c', rb(a[3]));
+    d.style.setProperty('--rb', 'linear-gradient(90deg,' + rb(a[3] - 35) + ',' + rb(a[3] + 25) + ')');
+    if (!on) {
+      var ol = document.createElement('span');
+      ol.className = 'ol'; ol.style.fontSize = a[2] + 'px'; ol.textContent = WORDS[i][0]; d.appendChild(ol);
+    }
+  });
+}
+if (V === 'F') {        // 透視：畫面左邊比較靠近我們——
+                        //   1. 每個字都像一塊斜插進畫面的板子：左端（靠近觀眾）比右端（靠著手）大很多
+                        //   2. 越往下的字整體越大（REFERENCES 最小、AUTHOR 最大），選中的再大一級
+                        // 字的右端靠著指尖，字朝著手的方向斜；四個字由上往下疊，量過實際大小再排，不會互相蓋到
+  var HUE = [125, 150, 175, 205], BASE = [76, 88, 102, 116];
+  var ROT = [17, 6, -5, -16], RX = [858, 836, 832, 852];   // 每個字的角度、右端的 x
+  var PERSP = 1000, TILT = 48, M = 22, GAP = 6;
+  function put(i, fs, y) {
+    var on = i === SEL, d = item(i, RX[i] + (on ? 40 : 0), y, ROT[i], fs, 'r', on ? 'scr-on' : 'scr');
+    d.style.fontSize = fs + 'px';
+    d.style.transform += ' perspective(' + PERSP + 'px) rotateY(' + TILT + 'deg)';
+    d.style.setProperty('--c', rb(HUE[i]));
+    d.style.setProperty('--rb', 'linear-gradient(90deg,' + rb(HUE[i] - 35) + ',' + rb(HUE[i] + 25) + ')');
+    if (!on) { var ol = document.createElement('span'); ol.className = 'ol'; ol.style.fontSize = fs + 'px'; ol.textContent = WORDS[i][0]; d.appendChild(ol); }
+    return d;
+  }
+  var fs = BASE.map(function (b, i) { return Math.round(b * (i === SEL ? 1.45 : 1)); }), els = [], box = [];
+  for (var pass = 0; pass < 10; pass++) {
+    els.forEach(function (d) { d.remove(); });
+    els = fs.map(function (f, i) { return put(i, f, 500); });
+    box = els.map(function (d) { var r = d.getBoundingClientRect(); return { top: r.top - 500, h: r.height, left: r.left }; });
+    var total = box.reduce(function (t, b) { return t + b.h; }, 0) + GAP * 3, ok = total <= 941 - 2 * M;
+    box.forEach(function (b, i) { if (b.left < M) { fs[i] = Math.floor(fs[i] * 0.93); ok = false; } });
+    if (ok) break;
+    if (total > 941 - 2 * M) fs = fs.map(function (f, i) { return i === SEL ? Math.floor(f * 0.97) : Math.floor(f * 0.92); });
+  }
+  var cur = (941 - (box.reduce(function (t, b) { return t + b.h; }, 0) + GAP * 3)) / 2;
+  els.forEach(function (d, i) { d.style.top = (500 + cur - (box[i].top + 500) + 500 - 500) + 'px'; cur += box[i].h + GAP; });
+}
+if (V === 'E') {        // 透視：手掌附近的小、越往左越大（朝鏡頭飛過來），最大的被畫面左緣切掉一點
+  var E = [[700, 165, -16, 46], [560, 320, -6, 72], [300, 535, 4, 170], [560, 760, 13, 104]];
+  E.forEach(function (e, i) { var d = item(i, e[0], e[1], e[2], e[3], 'l'); d.style.transform = 'translate(-50%,-50%) rotate(' + e[2] + 'deg)'; d.style.transformOrigin = '50% 50%'; });
+}
+</script></body></html>

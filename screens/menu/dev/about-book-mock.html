@@ -1,0 +1,117 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: BM; src: url("FONT_URL") format("woff2"); font-weight: 400 900; }
+html, body { margin: 0; background: #000; }
+:root { --ink: #2c3236; --teal: #2f8f7a; --page: #f6f0e3; --cover: #23423d; }
+#stage { position: relative; width: 1672px; height: 941px; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 30%, #f1ece2 0%, #ddd5c6 60%, #c9bfae 100%); }
+#stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.scene { position: absolute; left: 50%; top: 420px; width: 0; height: 0; perspective: 3200px; perspective-origin: 0 -400px; transform: scale(.78); transform-style: preserve-3d; }
+.book { position: absolute; left: -780px; top: -60px; width: 1560px; height: 780px; transform-style: preserve-3d;
+  transform: rotateX(50deg); transform-origin: 50% 0; }
+.cover { position: absolute; inset: -18px -22px; background: var(--cover); border-radius: 10px; box-shadow: 0 40px 60px rgba(60,40,20,.35); }
+.page { position: absolute; top: 0; height: 100%; width: 50%; background: var(--page); }
+.page.l { left: 0; background: linear-gradient(90deg, #efe7d6 0%, var(--page) 12%, var(--page) 80%, #e2d7c1 96%, #cfc2a8 100%); border-radius: 6px 0 0 6px; }
+.page.r { right: 0; background: linear-gradient(270deg, #efe7d6 0%, var(--page) 12%, var(--page) 80%, #e2d7c1 96%, #cfc2a8 100%); border-radius: 0 6px 6px 0; }
+.page::before { content: ""; position: absolute; inset: 0; opacity: .6;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .35 0 0 0 0 .3 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* 立起來的紙：底邊貼在書頁上，轉回來和螢幕平行 */
+.up { position: absolute; transform-origin: 50% 100%; transform-style: preserve-3d; }
+.up img { display: block; width: 100%; height: 100%; object-fit: contain;
+  filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 0 1px rgba(0,0,0,.35)); }
+.shadow { position: absolute; transform-origin: 50% 100%; background: radial-gradient(50% 50% at 50% 100%, rgba(60,40,20,.35), transparent 70%); }
+/* 選項 */
+.opt { position: absolute; transform-style: preserve-3d; transform-origin: 50% 100%; }
+.card { position: absolute; inset: 0; background: #fffdf7; border-radius: 4px; box-shadow: 0 2px 0 #d9ceb8, 0 10px 16px rgba(60,40,20,.25); }
+.zh { font-family: "Noto Serif TC", serif; font-weight: 900; color: var(--ink); line-height: 1; letter-spacing: 6px; }
+.en { font-family: BM; font-weight: 700; color: #8a8478; letter-spacing: 4px; font-size: 18px; }
+.on .zh { color: var(--teal); }
+.on .en { color: var(--teal); }
+.on .card { box-shadow: 0 2px 0 #d9ceb8, 0 0 0 4px var(--teal), 0 26px 30px rgba(60,40,20,.35); }
+.slot { position: absolute; height: 10px; background: #3b3a36; border-radius: 5px; box-shadow: inset 0 3px 4px rgba(0,0,0,.6); }
+</style></head>
+<body>
+<div id="stage">
+  <div class="scene">
+    <div class="book">
+      <div class="cover"></div>
+      <div class="page l"></div>
+      <div class="page r"></div>
+
+      <!-- 後面那層：線稿，比較大、比較後面 -->
+      <div class="shadow" style="left:350px;top:60px;width:860px;height:80px;"></div>
+      <div class="up" style="left:330px;top:-366px;width:900px;height:506px;transform:rotateX(-50deg);opacity:.92"><img src="IMG/firefly-line.webp"></div>
+      <!-- 前面：原圖 -->
+      <div class="shadow" style="left:360px;top:300px;width:840px;height:90px;"></div>
+      <div class="up" style="left:350px;top:-110px;width:860px;height:484px;transform:rotateX(-50deg)"><img src="IMG/firefly-full.webp"></div>
+
+      <!-- 參考：掀開的翻頁（左頁左前） -->
+      <div class="opt" data-i="2" style="left:70px;top:400px;width:330px;height:250px;">
+        <div class="card" style="overflow:hidden">
+          <div style="position:absolute;right:0;top:0;width:0;height:0;border-left:56px solid #e6dcc6;border-bottom:56px solid transparent;filter:drop-shadow(-2px 2px 2px rgba(0,0,0,.2))"></div>
+          <div class="zh" style="position:absolute;left:28px;top:40px;font-size:104px">參考</div>
+          <div class="en" style="position:absolute;left:32px;top:180px">REFERENCES</div>
+        </div>
+      </div>
+      <!-- 交互：拉條（從左頁下緣伸出來） -->
+      <div class="slot" style="left:440px;top:520px;width:260px"></div>
+      <div class="opt" data-i="0" style="left:455px;top:525px;width:230px;height:250px;">
+        <div class="card" style="background:#fffdf7">
+          <div class="zh" style="position:absolute;left:22px;top:58px;font-size:96px">交互</div>
+          <div class="en" style="position:absolute;left:24px;top:182px">INTERACTION</div>
+          <div class="en" style="position:absolute;right:16px;top:14px;font-size:15px">PULL ↓</div>
+        </div>
+      </div>
+      <!-- 美術：轉盤（右頁），上半露出不同畫風，下半是蓋子 -->
+      <div class="opt" data-i="1" style="left:850px;top:390px;width:380px;height:380px;">
+        <div class="wheel" style="position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:0 8px 14px rgba(60,40,20,.3);background:#fff">
+          <svg viewBox="-190 -190 380 380" width="380" height="380" style="position:absolute;inset:0" id="wheel"></svg>
+        </div>
+        <div style="position:absolute;left:-6px;right:-6px;top:186px;height:200px;background:#fffdf7;border-radius:0 0 200px 200px;box-shadow:0 -2px 6px rgba(0,0,0,.15)">
+          <div class="zh" style="position:absolute;left:0;right:0;text-align:center;top:22px;font-size:100px">美術</div>
+          <div class="en" style="position:absolute;left:0;right:0;text-align:center;top:134px">ART</div>
+        </div>
+        <div style="position:absolute;left:178px;top:178px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e8e0cf,#9a8f78)"></div>
+      </div>
+      <!-- 作者：信封（右頁右前），名片露出一半 -->
+      <div class="opt" data-i="3" style="left:1270px;top:430px;width:250px;height:260px;">
+        <div class="card" style="top:-40px;left:20px;right:20px;bottom:120px;background:#fff"></div>
+        <div style="position:absolute;inset:0;top:60px;background:#e9dcc2;border-radius:4px;box-shadow:0 10px 16px rgba(60,40,20,.25)">
+          <div style="position:absolute;left:0;right:0;top:0;height:0;border-left:125px solid transparent;border-right:125px solid transparent;border-top:90px solid #ddcfb2"></div>
+          <div class="zh" style="position:absolute;left:24px;top:62px;font-size:88px">作者</div>
+          <div class="en" style="position:absolute;left:28px;top:160px">AUTHOR</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+var SEL = +(location.hash.slice(1) || 0);
+var STY = ['line', 'riso', 'poster', 'neon', 'duo', 'dots', 'gray', 'full'];
+var NS = 'http://www.w3.org/2000/svg', w = document.getElementById('wheel');
+function el(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+var defs = el('defs', {}, w), g = el('g', { transform: 'rotate(' + (SEL === 1 ? 22 : 0) + ')' }, w);
+STY.forEach(function (s, i) {
+  var a0 = (i * 45 - 90 - 22.5) * Math.PI / 180, a1 = ((i + 1) * 45 - 90 - 22.5) * Math.PI / 180, R = 190;
+  var d = 'M0,0L' + (R * Math.cos(a0)).toFixed(1) + ',' + (R * Math.sin(a0)).toFixed(1) + 'A' + R + ',' + R + ' 0 0 1 ' + (R * Math.cos(a1)).toFixed(1) + ',' + (R * Math.sin(a1)).toFixed(1) + 'Z';
+  var c = el('clipPath', { id: 'w' + i }, defs); el('path', { d: d }, c);
+  // 每一格是同一張臉的不同畫風（臉大約在原圖 (1050,330)）
+  var am = (i * 45 - 90) * Math.PI / 180, mx = 112 * Math.cos(am), my = 112 * Math.sin(am), k = .5;
+  el('image', { href: 'IMG/firefly-' + s + '.webp', x: mx - 1050 * k, y: my - 330 * k, width: 1600 * k, height: 900 * k, 'clip-path': 'url(#w' + i + ')' }, g);
+  el('path', { d: d, fill: 'none', stroke: '#fffdf7', 'stroke-width': 4 }, g);
+});
+// 選中：那一項立起來（彈出）
+document.querySelectorAll('.opt').forEach(function (o) {
+  var i = +o.dataset.i, on = i === SEL;
+  o.classList.toggle('on', on);
+  var t = { 0: on ? 'translateY(60px) rotateX(-38deg)' : '', 1: on ? 'rotateX(-40deg)' : '', 2: on ? 'rotateX(-42deg)' : '', 3: on ? 'rotateX(-38deg)' : '' }[i];
+  o.style.transform = t;
+});
+Promise.all([document.fonts.load('700 20px BM'), document.fonts.load('900 60px "Noto Serif TC"', '交互美術參考作者')]).then(function () {
+  var imgs = [].slice.call(document.images);
+  return Promise.all(imgs.map(function (im) { return im.decode().catch(function () {}); }));
+}).then(function () { setTimeout(function () { document.title = 'ready'; }, 300); });
+</script>
+</body></html>

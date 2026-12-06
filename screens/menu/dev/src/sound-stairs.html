@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>設定・聲音</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0816; overflow: hidden; }
+  body { font-family: "Bodoni Moda", "Didot", "Bodoni 72", "Noto Serif TC", "Songti TC", serif; color: #fff2dc; }
+
+  .stage { position: absolute; inset: 0; margin: auto; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; }
+  .stage > img, .stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .stage > img { user-select: none; -webkit-user-drag: none; }
+
+  /* ---------- 階梯 ---------- */
+  .step { cursor: pointer; }
+  .step .lit { opacity: 0; transition: opacity .7s ease; }
+  .step .flash { opacity: 0; }
+  .step .ghost { fill: none; stroke: #ffdcb0; stroke-opacity: .22; stroke-width: 1; transition: stroke-opacity .5s; }
+  .step:hover .ghost { stroke-opacity: .6; }
+  .step.on .lit { opacity: 1; }
+  .step.on .ghost { stroke-opacity: 0; }
+
+  /* 還沒被碰過時：下一階輕輕呼吸 */
+  .step.hint .ghost { animation: hint 2.8s ease-in-out infinite; }
+  @keyframes hint { 0%, 55%, 100% { stroke-opacity: .22; } 70% { stroke-opacity: .8; } }
+
+  .spark { pointer-events: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .step .lit { transition: none; }
+    .step.hint .ghost { animation: none; stroke-opacity: .5; }
+    .sheen-anim { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <img src="bg.png" alt="">
+  <svg id="svg" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" role="slider" aria-label="主音量" aria-valuemin="0">
+    <defs>
+      <linearGradient id="gSheen" x1="0" y1="0" x2="1" y2="0" gradientTransform="translate(-1 0)">
+        <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+        <stop offset=".42" stop-color="#fff" stop-opacity="0"/>
+        <stop offset=".5" stop-color="#fff8ea" stop-opacity=".45"/>
+        <stop offset=".58" stop-color="#fff" stop-opacity="0"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        <animateTransform class="sheen-anim" attributeName="gradientTransform" type="translate" from="-1 0" to="1 0" dur="6s" repeatCount="indefinite"/>
+      </linearGradient>
+      <filter id="soft" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="14"/></filter>
+      <filter id="hair" x="-10%" y="-200%" width="120%" height="500%">
+        <feGaussianBlur stdDeviation="1.6" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <g id="far"></g>
+    <g id="stairs"></g>
+    <g id="sparks"></g>
+  </svg>
+
+</div>
+
+<script>
+(() => {
+  // ---- 台階是真正的 3D 長方形，用針孔相機投影到畫面上 ----
+  // 相機和樓梯的參數是用原圖上量到的點（第 1 片的四角、第 2～6 片的左端、角色之後幾片的位置）最小平方擬合出來的。
+  // 每一片在 3D 裡都是 W×D 的長方形；樓梯每一階往前 P、往上 H，並且逐階轉 th 的角度（弧線），所以畫面上看到的是透視後的四邊形。
+  const CAM = { yaw: 0.0010, pitch: -0.0646, roll: -0.0243, f: 1100.74 };
+  const STAIR = { x0: -1.2058, y0: -1.0537, z0: 2.4768, W: 2.7865, D: 0.5966, P: 1.8078, H: 0.1141, th: 0.2587, th2: -0.0152, h2: 0.1154 };
+  const PLAYABLE = 6;                           // 角色站在第 6 片上；之後 4 片只當背景
+  const TOTAL = 10;
+
+  function rotMat({ yaw, pitch, roll }) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
+    const Ry = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]], Rx = [[1, 0, 0], [0, cp, -sp], [0, sp, cp]], Rz = [[cr, -sr, 0], [sr, cr, 0], [0, 0, 1]];
+    const mul = (A, B) => A.map(r => B[0].map((_, j) => r.reduce((t, v, k) => t + v * B[k][j], 0)));
+    return mul(Rz, mul(Rx, Ry));
+  }
+  const R = rotMat(CAM);
+  function project([x, y, z]) {
+    const X = R[0][0] * x + R[0][1] * y + R[0][2] * z, Y = R[1][0] * x + R[1][1] * y + R[1][2] * z, Z = Math.max(0.05, R[2][0] * x + R[2][1] * y + R[2][2] * z);
+    return [836 + CAM.f * X / Z, 470.5 - CAM.f * Y / Z];
+  }
+  function treads() {
+    const out = []; let p = [STAIR.x0, STAIR.y0, STAIR.z0];
+    for (let k = 0; k < TOTAL; k++) {
+      const phi = k * STAIR.th + k * k * STAIR.th2;
+      const v = [Math.sin(phi), 0, Math.cos(phi)], u = [Math.cos(phi), 0, -Math.sin(phi)];
+      if (k > 0) p = [p[0] + STAIR.P * v[0], p[1] + STAIR.H * (1 + STAIR.h2 * k), p[2] + STAIR.P * v[2]];
+      const add = (a, b, s) => [a[0] + s * b[0], a[1] + s * b[1], a[2] + s * b[2]];
+      const FL = add(p, u, -STAIR.W / 2), FR = add(p, u, STAIR.W / 2), BR = add(FR, v, STAIR.D), BL = add(FL, v, STAIR.D);
+      out.push({ FL: project(FL), FR: project(FR), BR: project(BR), BL: project(BL), fadeR: k >= 1 && k <= 3 });
+    }
+    return out;
+  }
+  const REF = treads();
+  const N = PLAYABLE;
+  const plankAt = k => REF[k];
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+  const pts = a => a.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const defs = document.querySelector('defs');
+  let uid = 0;
+
+  // 畫一片台階：半透明的暖色面（前緣亮、往後變淡）、面下一團柔光、前緣和左端一條極細的亮線
+  function drawPlank(p, parent, depth) {       // depth 0（最近）~ 1（最遠）：控制亮線粗細和整體亮度
+    const { FL, FR, BR, BL } = p;
+    const id = 'g' + (uid++);
+    const grad = el('linearGradient', { id, gradientUnits: 'userSpaceOnUse',
+      x1: (FL[0] + FR[0]) / 2, y1: (FL[1] + FR[1]) / 2, x2: (BL[0] + BR[0]) / 2, y2: (BL[1] + BR[1]) / 2 }, defs);
+    el('stop', { offset: 0, 'stop-color': '#ffcf9c', 'stop-opacity': .68 }, grad);
+    el('stop', { offset: .45, 'stop-color': '#f9a86c', 'stop-opacity': .5 }, grad);
+    el('stop', { offset: 1, 'stop-color': '#e07a4c', 'stop-opacity': .22 }, grad);
+
+    const g = el('g', {}, parent);
+    if (p.fadeR) {                              // 右端淡出
+      const m = el('mask', { id: id + 'm', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 1672, height: 941 }, defs);
+      const mg = el('linearGradient', { id: id + 'mg', gradientUnits: 'userSpaceOnUse', x1: FL[0], y1: 0, x2: FR[0], y2: 0 }, defs);
+      el('stop', { offset: 0, 'stop-color': '#fff' }, mg);
+      el('stop', { offset: .72, 'stop-color': '#fff' }, mg);
+      el('stop', { offset: 1, 'stop-color': '#000' }, mg);
+      el('rect', { x: 0, y: 0, width: 1672, height: 941, fill: `url(#${id}mg)` }, m);
+      g.setAttribute('mask', `url(#${id}m)`);
+    }
+    const face = pts([FL, FR, BR, BL]);
+    const cx = (FL[0] + FR[0]) / 2, cy = (FL[1] + FR[1]) / 2;
+    el('ellipse', { cx, cy: cy + 6, rx: (FR[0] - FL[0]) * .5, ry: 10 + 26 * (1 - depth), fill: '#ff9d4e', opacity: .45, filter: 'url(#soft)', style: 'mix-blend-mode:screen' }, g);
+    el('polygon', { points: face, fill: `url(#${id})` }, g);
+    el('polygon', { points: face, fill: 'url(#gSheen)', style: 'mix-blend-mode:screen' }, g);
+    const w = (0.6 + 1.4 * (1 - depth)).toFixed(2);
+    el('polyline', { points: pts([BL, FL, FR]), fill: 'none', stroke: '#fff6e4', 'stroke-opacity': .9, 'stroke-width': w, 'stroke-linejoin': 'round', filter: 'url(#hair)' }, g);
+    el('polyline', { points: pts([BL, BR, FR]), fill: 'none', stroke: '#fff6e4', 'stroke-opacity': .3, 'stroke-width': w, 'stroke-linejoin': 'round' }, g);
+    return g;
+  }
+
+  // ---- 角色之後的台階：固定顯示，越遠越淡 ----
+  const farG = document.getElementById('far');
+  for (let j = PLAYABLE; j < TOTAL; j++) {
+    const k = (j - PLAYABLE + 1) / (TOTAL - PLAYABLE + 1);
+    drawPlank(REF[j], farG, 1).setAttribute('opacity', (0.55 * (1 - k)).toFixed(2));
+  }
+
+  // ---- 可以點的台階：由遠畫到近，近的蓋在遠的上面 ----
+  const stairsG = document.getElementById('stairs');
+  const steps = [];
+  for (let i = N - 1; i >= 0; i--) {
+    const depth = i / (N - 1);
+    const p = plankAt(i);
+    const g = el('g', { class: 'step', 'data-i': i }, stairsG);
+    const lit = el('g', { class: 'lit' }, g);
+    drawPlank(p, lit, depth);
+    // 剛亮起來時閃一下
+    const flash = el('polygon', { class: 'flash', points: pts([p.FL, p.FR, p.BR, p.BL]), fill: '#fff8ea', style: 'mix-blend-mode:screen' }, g);
+    // 還沒亮時：只留前緣一條淡線，讓人知道這裡有一階
+    el('line', { class: 'ghost', x1: p.FL[0], y1: p.FL[1], x2: p.FR[0], y2: p.FR[1] }, g);
+    // 點擊範圍：整個面再往外放大一點，遠處的細台階才點得到
+    const pad = 8 + 10 * depth;
+    el('polygon', { points: pts([[p.BL[0] - pad, p.BL[1] - pad], [p.BR[0] + pad, p.BR[1] - pad], [p.FR[0] + pad, p.FR[1] + pad], [p.FL[0] - pad, p.FL[1] + pad]]), fill: 'transparent' }, g);
+
+    g.addEventListener('pointerdown', e => { e.preventDefault(); set(level === i + 1 ? i : i + 1); });
+    steps[i] = { g, flash, p, depth };
+  }
+
+  // ---- 聲音：Web Audio 合成的鈴聲，不需要音檔 ----
+  let ctx = null, master = null;
+  const SCALE = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093, 2349.3, 2637, 3136];
+  function chime(stepIndex) {
+    if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.connect(ctx.destination); }
+    const vol = Math.pow(level / N, 2);       // 人耳對音量是對數感知，平方讓每一階聽起來比較平均
+    master.gain.setTargetAtTime(vol * 0.6, ctx.currentTime, 0.02);
+    if (level === 0) return;
+    const t0 = ctx.currentTime, f = SCALE[stepIndex % SCALE.length];
+    [1, 2.01, 3.98].forEach((m, k) => {
+      const o = ctx.createOscillator(), gn = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f * m;
+      gn.gain.setValueAtTime(0, t0);
+      gn.gain.linearRampToValueAtTime([.5, .18, .07][k], t0 + .01);
+      gn.gain.exponentialRampToValueAtTime(.0001, t0 + 1.4 - k * .3);
+      o.connect(gn).connect(master); o.start(t0); o.stop(t0 + 1.5);
+    });
+  }
+
+  // ---- 亮起時：閃一下，冒火花 ----
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sparksG = document.getElementById('sparks');
+  function ignite(s) {
+    if (reduced) return;
+    s.flash.animate([{ opacity: .9 }, { opacity: 0 }], { duration: 650, easing: 'ease-out' });
+    const sc = 1 - s.depth * .8;
+    const n = 8 + Math.round(12 * sc);
+    for (let k = 0; k < n; k++) {
+      const u = Math.random();
+      const v = Math.random();
+      const x = lerp(lerp(s.p.FL[0], s.p.FR[0], u), lerp(s.p.BL[0], s.p.BR[0], u), v), y = lerp(lerp(s.p.FL[1], s.p.FR[1], u), lerp(s.p.BL[1], s.p.BR[1], u), v);
+      const c = el('circle', { class: 'spark', cx: x, cy: y, r: 1 + 2.5 * Math.random() * sc, fill: '#fff4dc' }, sparksG);
+      const dy = -(20 + 60 * Math.random()) * sc, dx = (Math.random() - .5) * 30;
+      c.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px)`, opacity: 0 }],
+                { duration: 700 + 600 * Math.random(), easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => c.remove();
+    }
+  }
+
+  // ---- 狀態 ----
+  let level = 0, touched = false;
+  const svg = document.getElementById('svg');
+  svg.setAttribute('aria-valuemax', N);
+
+  function render(prev) {
+    steps.forEach((s, i) => {
+      const on = i < level;
+      s.g.classList.toggle('on', on);
+      if (on && i >= prev) setTimeout(() => ignite(s), (i - prev) * 70);
+    });
+    steps.forEach((s, i) => s.g.classList.toggle('hint', !touched && i === level));
+    svg.setAttribute('aria-valuenow', level);
+  }
+
+  function set(v) {
+    v = Math.max(0, Math.min(N, v));
+    touched = true;
+    if (v === level) return;
+    const prev = level; level = v;
+    render(prev);
+    chime(Math.max(0, level - 1));
+  }
+
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { set(level + 1); e.preventDefault(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { set(level - 1); e.preventDefault(); }
+    else if (e.key === 'Home') set(0);
+    else if (e.key === 'End') set(N);
+    else if (e.key === 'm' || e.key === 'M') set(level ? 0 : Math.ceil(N / 2));
+  });
+  let wheelAcc = 0;
+  addEventListener('wheel', e => { wheelAcc += e.deltaY; if (Math.abs(wheelAcc) > 60) { set(level + (wheelAcc < 0 ? 1 : -1)); wheelAcc = 0; } }, { passive: true });
+
+  // 預設音量：一半
+  level = Math.ceil(N / 2);
+  render(N);
+})();
+</script>
+</body>
+</html>
