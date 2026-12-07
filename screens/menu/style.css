@@ -208,10 +208,9 @@ html[lang="en"] #menu .mn-title { font-family: var(--serif); font-style: italic;
   gap: 12px;
   white-space: nowrap;
   /* 字的顏色：月亮裡面深色、外面白色（漸層的圓心 = 月亮的圓心在項目自己座標裡的位置，只裁出字的形狀）。
-     現在三項都整個在月亮裡，所以都是深色；用開發者模式拖到月亮邊緣外時，伸出去的部分會變白。
-     圓心在項目座標裡是 (-x, 50% - y)；移動、旋轉過以後，screens/menu/js/title.js 會把實際的位置寫進 --mx、--my */
+     現在三項都整個在月亮裡，所以都是深色。圓心在項目座標裡是 (-x, 50% - y) */
   color: transparent;
-  background: radial-gradient(circle at var(--mx, calc(-1 * var(--x))) var(--my, calc(50% - var(--y))),
+  background: radial-gradient(circle at calc(-1 * var(--x)) calc(50% - var(--y)),
               var(--ink) calc(var(--moon-r) - .5px), #fff calc(var(--moon-r) + .5px)) no-repeat;
   -webkit-background-clip: text;
   background-clip: text;

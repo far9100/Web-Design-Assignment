@@ -16,8 +16,6 @@
 <link rel="stylesheet" href="screens/swap/style.css">
 <link rel="stylesheet" href="screens/polarizer/style.css">
 <link rel="stylesheet" href="screens/cutin/style.css">
-<!-- 開發者模式（Ctrl + Shift + D）：選取框和面板 -->
-<link rel="stylesheet" href="css/dev.css">
 <!-- 選單的背景圖（CSS background-image，寫在 screens/menu/style.css）：先載入，第一次進選單畫面時才不會先看到一片黑 -->
 <link rel="preload" as="image" href="images/menu/title.jpg">
 <link rel="preload" as="image" href="images/menu/settings.webp">
@@ -89,7 +87,6 @@
 <section class="screen" id="cutin">
   <canvas id="cutin-stage" aria-label="角色場景：點兩側切換角色，點中間換畫風，拖白線調整分割" data-aria-ja="キャラクターシーン：左右をクリックでキャラ切替、中央で画風切替、白線をドラッグで分割を調整" data-aria-en="Character scene: click the sides to switch character, the middle to switch style, drag the white lines to adjust the split"></canvas>
   <div id="cutin-hint" aria-live="polite"></div>
-  <pre id="cutin-dev" hidden></pre>
 
   <!-- 素材：main.js 依 chars.js × styles.js 自動產生 <img> 放進這裡；canvas 只 drawImage，不讀像素（file:// 限制） -->
   <div id="cutin-assets" hidden></div>
@@ -197,7 +194,7 @@
 
 <!-- 簡介的參考頁、作者頁是獨立的分頁：references.html、author.html（從簡介選 REFERENCES、AUTHOR 進去，js/pages.js 換頁） -->
 
-<!-- 簡介的內容（舊的暫時頁，現在簡介已經沒有入口，只有開發者模式和 D2_index.html#menu-about-info 進得去；內容由 screens/menu/js/about.js 依語言填入） -->
+<!-- 簡介的內容（舊的暫時頁，現在簡介已經沒有入口，只有 D2_index.html#menu-about-info 進得去；內容由 screens/menu/js/about.js 依語言填入） -->
 <section class="screen hub mn" id="menu-about-info" data-cycle="off">
   <div class="mn-stage" data-w="1672" data-h="941">
     <div class="ab-body"></div>
@@ -220,8 +217,6 @@
 <script src="js/settings.js"></script>
 <!-- 換到別的 HTML 檔（參考、作者頁；全域名稱 Pages）：淡到黑再換頁，設定接在網址後面帶過去 -->
 <script src="js/pages.js"></script>
-<!-- 開發者模式（全域名稱 Dev，Ctrl + Shift + D）：調整選單文字的位置、內容、顏色、深淺。要在 js/show.js 之前（鍵盤要先收到） -->
-<script src="js/dev.js"></script>
 <!-- 畫面切換器：要在所有 .screen 之後、所有畫面的程式之前 -->
 <script src="js/show.js"></script>
 <!-- 選單的音效（全域名稱 Sound） -->

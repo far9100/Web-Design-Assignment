@@ -1,4 +1,4 @@
-/* 版面、輸入分派、面板、主迴圈 */
+/* 版面、輸入分派、主迴圈 */
 (function () {
   var W = CI.W, H = CI.H, N = CI.CHARS.length;
   var screen = document.getElementById('cutin');
@@ -6,7 +6,6 @@
   var ctx = cv.getContext('2d');
   var bufCvs = [document.createElement('canvas'), document.createElement('canvas')];
   var bufs = bufCvs.map(function (b) { return b.getContext('2d'); });
-  var dev = document.getElementById('cutin-dev');
   var hintEl = document.getElementById('cutin-hint');
 
   /* 素材：每個角色 × 每種畫風（中間六種 + 側邊兩種）一張 <img>，放進 #cutin-assets。
@@ -43,7 +42,7 @@
   var target = st.idx;        // 目標位置（整數，不取餘數，轉動才有方向）
   var STYLE_FADE = 0.35;      // 換畫風的交叉淡化（秒）
   var TEXT_FADE = 0.25;       // 字幕開關的淡入淡出（秒）
-  var dirty = true, lastDraw = 0;
+  var dirty = true;
 
   /* ---------- 版面：16:9 畫面框 ---------- */
   function layout() {
@@ -230,36 +229,10 @@
     if (k === 'ArrowUp' || k === 'ArrowLeft') { go(-1); e.preventDefault(); }
     else if (k === 'ArrowDown' || k === 'ArrowRight') { go(1); e.preventDefault(); }
     else if (k === ' ') { cycleStyle(e.shiftKey ? -1 : 1); e.preventDefault(); }
-    else if (k === 'q' || k === 'Q') { dev.hidden = !dev.hidden; dirty = true; }
     else if (k === 'r' || k === 'R') askReset();
   });
 
   window.addEventListener('resize', layout);
-
-  /* ---------- 開發面板（Q） ---------- */
-  function devText() {
-    var ch = CI.CHARS[CI.mod(target, N)];
-    return [
-      '操作',
-      '  點上方／下方、滾輪、方向鍵、上下滑：換角色',
-      '  點中間、空白鍵：換畫風（Shift：上一種）',
-      '  點中間的名字（下排大字）：隱藏字幕；再點同一個位置：顯示',
-      '  點一下畫面：出現線和把手（5 秒沒操作就消失；開著面板時一直顯示）',
-      '  拖起點（大圓點）：沿邊框移動（會推著終點走）　拖線或終點（小圓點）：終點沿邊框移動',
-      '  Q：開關面板　R 連按兩次：恢復預設構圖',
-      '  Enter：下一組畫面　Shift + Enter：上一組',
-      '',
-      '目前',
-      '  角色　' + ch.name + '（' + ch.id + '）',
-      '  畫風　' + CI.STYLES[view.style.b].name + '（' + CI.STYLES[view.style.b].id + '）' + (view.style.b + 1) + '/' + S
-        + '　上方：' + CI.SIDE.prev.name + '　下方：' + CI.SIDE.next.name,
-      '  起點　vx: ' + Math.round(st.vx) + ', vy: ' + Math.round(st.vy),
-      '  終點　e: [' + st.e.map(function (t) {
-        var q = CI.Fan.ptAt(t); return Math.round(t) + '(' + Math.round(q.x) + ',' + Math.round(q.y) + ')';
-      }).join(', ') + ']',
-      '  繪製　' + lastDraw.toFixed(1) + ' ms'
-    ].join('\n');
-  }
 
   /* ---------- 主迴圈：有變化才重畫 ---------- */
   var prev = performance.now();
@@ -274,8 +247,8 @@
       if (Math.abs(target - view.shown) < 0.0015) view.shown = target;
       dirty = true;
     }
-    // 線和把手：有操作、正在拖、開著面板、或選單「互動」打開常駐顯示時顯示；淡入快、淡出慢
-    var uiTarget = (now < uiUntil || (press && press.grab) || !dev.hidden || Settings.get('pinned')) ? 1 : 0;
+    // 線和把手：有操作、正在拖、或選單「互動」打開常駐顯示時顯示；淡入快、淡出慢
+    var uiTarget = (now < uiUntil || (press && press.grab) || Settings.get('pinned')) ? 1 : 0;
     if (view.ui !== uiTarget) {
       view.ui = uiTarget ? Math.min(1, view.ui + dt * 8) : Math.max(0, view.ui - dt * 2.5);
       dirty = true;
@@ -293,10 +266,7 @@
     }
 
     if (dirty) {
-      var t0 = performance.now();
       CI.Fan.draw(ctx, bufs, st, view);
-      lastDraw = performance.now() - t0;
-      if (!dev.hidden) dev.textContent = devText();
       dirty = false;
     }
     requestAnimationFrame(frame);
