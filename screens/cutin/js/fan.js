@@ -317,13 +317,21 @@ CI.Fan = (function () {
     c.textBaseline = 'alphabetic';
     if ('letterSpacing' in c) c.letterSpacing = CI.LETTER_SPACING;
   }
-  function text(c, t, color) {
+  /* outline：名字外面描一圈背景色（像從底色裡挖出來的字），名字壓在同色系的頭髮、衣服上也讀得出來 */
+  var OUTLINE = 16;
+  function text(c, t, color, outline) {
     if (textA < 0.002) return;
     var a = c.globalAlpha;
     setFont(c);
     c.textAlign = t.align || 'left';
-    c.fillStyle = color;
     c.globalAlpha = a * textA;
+    if (outline) {
+      c.lineJoin = 'round';
+      c.lineWidth = OUTLINE;
+      c.strokeStyle = outline;
+      c.strokeText(t.text, t.x, t.y);
+    }
+    c.fillStyle = color;
     c.fillText(t.text, t.x, t.y);
     c.globalAlpha = a;
     c.textAlign = 'left';
@@ -345,15 +353,16 @@ CI.Fan = (function () {
     });
   }
 
-  /* 一個角色用某種畫風（look，見 styles.js）畫成完整的一格 */
+  /* 一個角色用某種畫風（look，見 styles.js）畫成完整的一格：背景、上排字、角色、名字。
+     上下兩塊側邊也一樣畫字（用側邊配色 CI.SIDE 的字色），轉到中間時和中間畫風交叉淡化 */
   function comp(c, ch, look) {
-    var t = ch.theme;
-    c.fillStyle = CI.css(look.bg(t));
+    var t = ch.theme, bgc = look.bg(t), bg = CI.css(bgc);
+    c.fillStyle = bg;
     c.fillRect(0, 0, W, H);
     if (look.plate) look.plate(c, W, H);
     text(c, ch.top, CI.css(look.top(t)));
     c.drawImage(CI.img[ch.id][look.id], 0, 0, W, H);
-    text(c, ch.bottom, CI.css(look.bottom(t)));
+    text(c, ch.bottom, CI.css(CI.readable(look.bottom(t), bgc, CI.NAME_CONTRAST)), bg);
   }
 
   function clearBuf(buf) {

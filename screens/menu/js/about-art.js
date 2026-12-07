@@ -10,6 +10,9 @@
    選的都是 Cut-in 的畫風：它們是去背圖，在格子裡直接墊白色，和試算表一樣白（其他畫風的圖都有自己的底色）。
    操作：滑鼠移到名字上，綠色的選取框跳到那一格；點名字彈出那種畫風的圖（不佔滿畫面；樣子是試算表裡選取中的圖片物件，
          四邊和四角八個圓點、上面一個旋轉把手），點圖的周圍收起來。
+         彈出的圖和試算表裡的圖片一樣可以拖：拖圖 = 移動；拖四角的圓點 = 等比例縮放（對角不動）；拖四邊的圓點 = 只拉那一邊（圖跟著變扁、變長）；
+         拖上面的旋轉把手 = 繞中心轉（靠近 0°、90°、180°、270° 時吸過去，按住 Shift 每 15° 一格）；雙擊圖 = 回到原本的位置、大小。
+         每次打開都從原本的樣子開始；圖開著時用 ← → 換圖，位置、大小、角度留著（方便比較）。
          方向鍵一次移一格、Tab／Shift + Tab 跳到下一個／上一個名字，Enter／空白鍵打開；
          圖開著的時候 ← → 換上一張／下一張，Esc、Enter 收起來；沒開圖時 Esc 回到簡介。
    在 D2_index.html 移動名字時的規則（欄、列從 0 算，A 欄是 0）：名字整個落在第 1–17 欄、第 1–30 列（視窗不是 16:9 時邊緣會被裁掉）；
@@ -80,6 +83,7 @@
   var sec = MN.screen(ID, { enter: function () { close(true); } });
   var table = sec.querySelector('.ar-sheet'), box = sec.querySelector('.ar-sel');
   var pop = sec.querySelector('.ar-pop'), fig = pop.querySelector('figure'), pic = pop.querySelector('img');
+  var obj = pop.querySelector('.ar-obj'), pbox = pop.querySelector('.ar-box');
   var capName = pop.querySelector('.ar-pop-name'), capGroup = pop.querySelector('.ar-pop-group');
   var sel = { c: 0, r: 0, w: 1, h: 1 }, open = -1;
   var cells = [];                                  // 可以點的格子，照列、欄排：{ c, r, w, h, it, b（按鈕）, pic }
@@ -158,7 +162,85 @@
     return i;
   }
 
-  function show(i) {
+  // ---- 彈出的圖：移動、縮放、旋轉 ----
+  // 狀態用「原本寬度」當單位（視窗大小變了照比例跟著變）：x、y 是中心離原本中心多遠，w、h 是寬高，a 是角度（度）
+  var ST0 = { x: 0, y: 0, w: 1, h: 9 / 16, a: 0 }, st = Object.assign({}, ST0), MIN = 0.08;
+  // 八個圓點（HTML 裡旋轉把手後面的順序：左上、上、右上、左、右、左下、下、右下）往哪個方向拉
+  var HANDLES = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+  var dots = Array.prototype.slice.call(pbox.querySelectorAll('i:not(.ar-rot)')), rot = pbox.querySelector('.ar-rot');
+  var CURSORS = ['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize'];
+  function place() {
+    var W0 = obj.offsetWidth, H0 = obj.offsetHeight;
+    if (!W0) return;
+    pbox.style.width = (st.w * W0) + 'px';
+    pbox.style.height = (st.h * W0) + 'px';
+    pbox.style.left = (W0 / 2 + (st.x - st.w / 2) * W0) + 'px';
+    pbox.style.top = (H0 / 2 + (st.y - st.h / 2) * W0) + 'px';
+    pbox.style.transform = st.a ? 'rotate(' + st.a + 'deg)' : '';
+    // 游標的箭頭跟著圖轉：圓點的方向加上角度，落在哪個 45° 的扇形就用哪個箭頭
+    dots.forEach(function (d, k) {
+      var h = HANDLES[k], deg = Math.atan2(h[1], h[0]) * 180 / Math.PI + st.a;
+      d.style.cursor = CURSORS[((Math.round(deg / 45) % 4) + 4) % 4];
+    });
+  }
+  function resetBox() { st = Object.assign({}, ST0); place(); }
+  window.addEventListener('resize', function () { if (open >= 0) place(); });
+
+  var drag = null, moved = false;
+  pbox.addEventListener('pointerdown', function (e) {
+    if (open < 0 || e.button > 0 || drag) return;
+    e.preventDefault();
+    var p = Show.point(e), r = pbox.getBoundingClientRect();
+    var c = Show.point({ clientX: (r.left + r.right) / 2, clientY: (r.top + r.bottom) / 2 });   // 圖的中心（旋轉不改變外框的中心）
+    var k = dots.indexOf(e.target);
+    drag = { id: e.pointerId, p: p, c: c, s: Object.assign({}, st), W0: obj.offsetWidth,
+             kind: e.target === rot ? 'rot' : k >= 0 ? 'size' : 'move', h: HANDLES[k],
+             a0: Math.atan2(p.y - c.y, p.x - c.x) * 180 / Math.PI };
+    moved = false;
+    if (drag.kind === 'rot') pbox.classList.add('rotating');
+    try { pbox.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ }
+  });
+  pbox.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var p = Show.point(e), s = drag.s, W0 = drag.W0;
+    var dx = (p.x - drag.p.x) / W0, dy = (p.y - drag.p.y) / W0;
+    if (Math.abs(dx) + Math.abs(dy) > 2 / W0) moved = true;
+    if (drag.kind === 'move') { st.x = s.x + dx; st.y = s.y + dy; }
+    else if (drag.kind === 'rot') {
+      var a = s.a + Math.atan2(p.y - drag.c.y, p.x - drag.c.x) * 180 / Math.PI - drag.a0;
+      a = ((a % 360) + 540) % 360 - 180;                        // -180 … 180
+      if (e.shiftKey) a = Math.round(a / 15) * 15;
+      else if (Math.abs(a - Math.round(a / 90) * 90) < 4) a = Math.round(a / 90) * 90;
+      st.a = a === -180 ? 180 : a;
+    } else {
+      // 指標移動換到圖自己的座標（轉回 0°），拉的那一邊跟著指標，對邊不動
+      var t = s.a * Math.PI / 180, co = Math.cos(t), si = Math.sin(t), hx = drag.h[0], hy = drag.h[1];
+      var lx = dx * co + dy * si, ly = -dx * si + dy * co;
+      var w = s.w, h = s.h;
+      if (hx && hy) {                                           // 四角：等比例，取指標在對角線方向上的投影
+        var f = ((s.w + hx * lx) * s.w + (s.h + hy * ly) * s.h) / (s.w * s.w + s.h * s.h);
+        f = Math.max(f, MIN / Math.min(s.w, s.h));
+        w = s.w * f; h = s.h * f;
+      } else if (hx) w = Math.max(MIN, s.w + hx * lx);
+      else h = Math.max(MIN, s.h + hy * ly);
+      var cx = hx * (w - s.w) / 2, cy = hy * (h - s.h) / 2;     // 中心在圖自己的座標裡移了多少
+      st.w = w; st.h = h;
+      st.x = s.x + cx * co - cy * si;
+      st.y = s.y + cx * si + cy * co;
+    }
+    place();
+  });
+  function endBoxDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag = null;
+    pbox.classList.remove('rotating');
+    setTimeout(function () { moved = false; }, 0);          // 放開後緊接著的 click 會先到；之後的點擊照常
+  }
+  pbox.addEventListener('pointerup', endBoxDrag);
+  pbox.addEventListener('pointercancel', endBoxDrag);
+  pbox.addEventListener('dblclick', function () { if (open >= 0) resetBox(); });
+
+  function show(i, keep) {
     var it = cells[i].it;
     open = i;
     pic.src = it.img;
@@ -167,10 +249,12 @@
     caption();
     pop.classList.toggle('instant', Settings.reducedMotion());
     pop.classList.add('open');
+    if (keep) place(); else resetBox();
   }
   function close(quiet) {
     if (open < 0) return;
     open = -1;
+    drag = null;
     pop.classList.toggle('instant', !!quiet || Settings.reducedMotion());
     pop.classList.remove('open');
     if (!quiet) Sound.play('back');
@@ -195,7 +279,11 @@
     else if (cell) select(+cell.getAttribute('data-c'), +cell.getAttribute('data-r'));
   });
   // 圖開著：點圖的周圍收起來（點在圖上不動）
-  pop.addEventListener('click', function (e) { if (Show.is(ID) && !fig.contains(e.target)) close(); });
+  // 拖完放開時的 click 不算（拖到圖外面放開，click 會落在周圍）
+  pop.addEventListener('click', function (e) {
+    if (moved) { moved = false; return; }
+    if (Show.is(ID) && !fig.contains(e.target)) close();
+  });
 
   // 要在 MN.back 之前登記：圖開著的時候，Esc 只收起圖
   MN.keys(ID, function (e) {
@@ -207,7 +295,7 @@
         var d = (k === 'ArrowLeft' || k === 'ArrowUp' || (k === 'Tab' && e.shiftKey)) ? -1 : 1;
         do { i = hop(d); select(cells[i].c, cells[i].r, true); } while (cells[i].it.back);
         Sound.play('move');
-        show(i);
+        show(i, true);
       }
       return;
     }

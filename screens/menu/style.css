@@ -22,6 +22,10 @@
   --k: 1;
   --serif: "Bodoni Moda", "Bodoni MT", "Didot", "Times New Roman", serif;
   --sans: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", "Yu Gothic", "Meiryo", sans-serif;
+  /* Bodoni Moda 的光學尺寸（opsz 6–96）固定在最小的 6：細線最粗。瀏覽器預設照字的大小選（font-optical-sizing: auto），
+     大字會用到 96、細線細到看不見（設定頁 LANGUAGE 的 A、N 像斷掉）。會繼承，所以 .mn 裡所有 Bodoni 的字（HTML、SVG）都適用；
+     其他字體沒有 opsz 軸，不受影響。比較圖：dev/font_previews.py */
+  font-variation-settings: "opsz" 6;
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -53,7 +57,7 @@ html[lang="ja"] .mn { --sans: "Yu Gothic", "YuGothic", "Meiryo", "Hiragino Sans"
 #menu             .mn-stage { background-image: url("../../images/menu/title.jpg"); }
 #menu-settings    .mn-stage { background: radial-gradient(90% 90% at 70% 40%, #221b3c, #110e20); }
 #menu-language    .mn-stage { background: #07060c; }   /* 沒有背景圖：底圖和紙條由 js/language.js 用 SVG 畫 */
-#menu-sound       .mn-stage { background: #05040c; }   /* 純深色：角色和光帶是疊在上面的去背圖（.vo-ribbons），台階和地名由 js/sound.js 排 */
+#menu-sound       .mn-stage { background: #05040c; }   /* 角色圖由粗到細疊五層（.vo-layers），見下面「聲音」 */
 #menu-interaction .mn-stage { background: #07060c; }   /* 沒有背景圖：四格角色和警示條由 js/interaction.js 用 SVG 畫 */
 .mn-layer {                    /* 和背景同大小、疊在背景上的圖（語言的字、互動的碎片……） */
   position: absolute;
@@ -79,7 +83,6 @@ html[lang="ja"] .mn { --sans: "Yu Gothic", "YuGothic", "Meiryo", "Hiragino Sans"
 .mn-en {
   font-family: var(--serif);
   font-weight: 900;
-  font-variation-settings: "opsz" 11;      /* 小的光學尺寸：字比較寬、細線比較粗，和草圖一樣厚實 */
   letter-spacing: -0.01em;
   line-height: 1;
 }
@@ -180,10 +183,9 @@ html.no-hints .mn-keys { display: none; }
 html[lang="en"] #menu .mn-kicker { font-family: var(--sans); letter-spacing: 0.4em; }
 html[lang="en"] #menu .mn-title { font-family: var(--serif); font-style: italic; font-weight: 700; letter-spacing: 0.01em; font-size: calc(46px * var(--k)); line-height: 1.04; max-width: 6em; }   /* 兩行，不要壓到右邊亮的布 */
 
-/* 三個選項插在月亮上：每一項沿著月亮的半徑往外寫，字穿過月亮的邊緣伸進夜空。
+/* 三個選項橫著疊在月亮上（月面上、頭髮右下方那塊乾淨的地方），左邊對齊。
    月亮在背景圖上的圓（設計座標）：圓心 (1023, 802)、半徑 516（從 title.jpg 月亮右緣量出來的）。
-   每一項的角度、起點、字的大小寫在 D2_index.html 的 style 上：--a、--r0、--fs；
-   --tilt（可以不寫，預設 0）是字本身再多轉的角度：起點還是釘在半徑上，但字不再對準圓心（正的順時針）。 */
+   每一項的起點（左邊的中點）離圓心多遠、字的大小寫在 D2_index.html 的 style 上：--x、--y、--fs。 */
 .mn-list {                     /* 原點放在月亮的圓心，本身沒有大小 */
   --moon-r: 516px;
   position: absolute;
@@ -194,32 +196,42 @@ html[lang="en"] #menu .mn-title { font-family: var(--serif); font-style: italic;
 }
 .mn-list .mn-item {
   position: absolute;
-  left: calc(var(--r0) * cos(var(--a)));
-  top: calc(var(--r0) * sin(var(--a)));
-  transform: translateY(-50%) rotate(calc(var(--a) + var(--tilt, 0deg)));   /* 起點（左邊的中點）釘在半徑上，字沿著半徑往外 */
+  left: var(--x);
+  top: var(--y);
+  transform: translateY(-50%);   /* 起點（左邊的中點）釘在 (--x, --y) */
   transform-origin: 0 50%;
+  /* 上下的 padding：小字往上突出大字的行高（margin-top 是負的），background-clip: text 只畫在盒子裡，
+     沒有這段 padding 小字的上半部會被裁掉（沒選中的字是透明色＋背景裁成字形）。上下一樣多，起點還是在中間 */
+  padding: calc(var(--fs) * .1) 0;
   display: flex;
   align-items: flex-start;
   gap: 12px;
   white-space: nowrap;
   /* 字的顏色：月亮裡面深色、外面白色（漸層的圓心 = 月亮的圓心在項目自己座標裡的位置，只裁出字的形狀）。
-     沒有 --tilt 時項目的 x 軸通過圓心，圓心在 (-r0, 50%)；有 --tilt 時是下面的式子。
-     用開發者模式移動、旋轉過以後，screens/menu/js/title.js 會把實際的位置寫進 --mx、--my */
+     現在三項都整個在月亮裡，所以都是深色；用開發者模式拖到月亮邊緣外時，伸出去的部分會變白。
+     圓心在項目座標裡是 (-x, 50% - y)；移動、旋轉過以後，screens/menu/js/title.js 會把實際的位置寫進 --mx、--my */
   color: transparent;
-  background: radial-gradient(circle at var(--mx, calc(-1 * var(--r0) * cos(var(--tilt, 0deg)))) var(--my, calc(50% + var(--r0) * sin(var(--tilt, 0deg)))),
+  background: radial-gradient(circle at var(--mx, calc(-1 * var(--x))) var(--my, calc(50% - var(--y))),
               var(--ink) calc(var(--moon-r) - .5px), #fff calc(var(--moon-r) + .5px)) no-repeat;
   -webkit-background-clip: text;
   background-clip: text;
   transition: color .2s, opacity .25s;
 }
+/* 滑鼠只認按鈕的盒子（三個盒子互不重疊）。大字的行高只有 .8，字形會伸出盒子；如果字形也算滑鼠範圍，
+   上一項的字腳和下一項的字頭會疊在兩項中間，而選中的那項又墊到底下（z-index: -1），游標停在那裡時
+   上面那項被選中、沉下去、換另一項浮上來被選中……兩項來回閃。帶子也不算，免得伸出去的帶子蓋到別項。 */
+.mn-list .mn-item > *, .mn-list .mn-item::before { pointer-events: none; }
 .mn-list .mn-en { font-size: var(--fs); line-height: .8; }
-.mn-list .mn-sub { font-size: calc(var(--fs) * .22); margin-top: calc(var(--fs) * -.07); }
+.mn-list .mn-sub { font-size: calc(var(--fs) * .25); margin-top: calc(var(--fs) * -.07); }
 .mn-list .mn-item.main .mn-en { letter-spacing: .01em; }
-/* 粉紅帶子：每一項自己的，墊在字底下、跟著同一個角度；選中時從月亮那一頭伸出來 */
+/* 中文、日文介面：大字是明體（和設定頁的大字一樣），小字是英文（Bodoni）；英文介面照上面原本的：Bodoni 大字、中文小字 */
+html:not([lang="en"]) .mn-list .mn-en { font-family: "Noto Serif TC", "Source Han Serif TC", "Source Han Serif", "Yu Mincho", "PMingLiU", serif; letter-spacing: .04em; }
+html:not([lang="en"]) .mn-list .mn-sub { font-family: var(--serif); letter-spacing: .12em; }
+/* 粉紅帶子：每一項自己的，墊在字底下；選中時從左邊伸出來 */
 .mn-list .mn-item::before {
   content: "";
   position: absolute;
-  inset: -26% -40px -22% -34px;
+  inset: calc(var(--fs) * -.11) -40px calc(var(--fs) * -.08) -34px;   /* 大字上下各多一點（扣掉上面的 padding） */
   z-index: -1;
   background: var(--pink);
   transform: scaleX(0);
@@ -231,9 +243,9 @@ html[lang="en"] #menu .mn-title { font-family: var(--serif); font-style: italic;
 .mn-list .mn-item.on { color: #fff; background-size: 0 0; transition: color .2s, opacity .25s, background-size 0s .2s; z-index: -1; }   /* 帶子墊在其他選項的字底下 */
 .mn-list .mn-item.on::before { transform: none; opacity: 1; }
 .mn-list .mn-item.flash::before { animation: mn-flash .32s ease-out; }
-/* 進場：沿著自己的半徑從外面插進來（只寫起點，終點是項目原本的位置） */
+/* 進場：從右邊滑進來（只寫起點，終點是項目原本的位置） */
 .mn-list .mn-item.in { animation: mn-in .5s cubic-bezier(.2, .8, .2, 1) backwards; }
-@keyframes mn-in { from { opacity: 0; translate: calc(110px * cos(var(--a))) calc(110px * sin(var(--a))); } }
+@keyframes mn-in { from { opacity: 0; translate: 110px 0; } }
 
 /* ---------- 設定 #menu-settings ---------- */
 /* 刻晴身後三道刀光切出四塊；選中的那塊微亮、圍著它的刀光變粗變亮、字變金色（字和刀光由 settings.js 畫） */
@@ -249,6 +261,13 @@ html[lang="en"] #menu .mn-title { font-family: var(--serif); font-style: italic;
 @keyframes st-pulse { 0%, 100% { opacity: .32; } 50% { opacity: .6; } }
 #menu-settings .st-big { font-weight: 900; fill: rgba(17, 12, 32, .82); stroke: #e9ddff; stroke-width: 2; transition: fill .2s; }
 #menu-settings .st-opt.on .st-big { fill: #f3c96b; stroke: none; filter: url(#st-tglow); }
+/* 大字的畫風（settings.js 的 OPT.look；返回沒有 look，用上面兩條一般的字）：沒選中淡紫、選中金色 */
+#menu-settings .st-look-dots .st-big { fill: url(#st-dots); stroke: #e9ddff; stroke-width: 1.6; }
+#menu-settings .st-look-dots.on .st-big { fill: url(#st-dots-on); stroke: #f3c96b; stroke-width: 2.4; filter: drop-shadow(0 0 6px rgba(243, 201, 107, .6)); }
+#menu-settings .st-look-sketch .st-big { fill: rgba(17, 12, 32, .55); stroke: #e9ddff; stroke-width: 2.4; filter: url(#st-wobble); }
+#menu-settings .st-look-sketch.on .st-big { fill: rgba(243, 201, 107, .22); stroke: #f3c96b; stroke-width: 3.4; filter: url(#st-wobble); }
+#menu-settings .st-look-riso .st-big { fill: #fff; stroke: none; filter: url(#st-riso); opacity: .9; }
+#menu-settings .st-look-riso.on .st-big { fill: #fff; filter: url(#st-riso-on); opacity: 1; }
 #menu-settings .st-sub { font-size: 22px; font-weight: 700; letter-spacing: 7px; fill: #e9ddff; opacity: .8; }
 #menu-settings .st-opt.on .st-sub { fill: #f3c96b; opacity: 1; }
 #menu-settings .st-opt { pointer-events: none; }
@@ -267,55 +286,32 @@ html[lang="en"] #menu .mn-title { font-family: var(--serif); font-style: italic;
 #menu-language .lg-strip.on .lg-word { opacity: 1; }
 #menu-language .lg-strip.on .lg-tape { opacity: 1; }
 
-/* ---------- 聲音 #menu-sound（台階的位置和畫法見 js/sound.js） ---------- */
-/* --lv 是音量（0 … 1，sound.js 設）：只有台階的亮度跟著它（光帶、角色、字不變） */
-#menu-sound { --lv: .5; }
-#menu-sound .vo-ribbons { left: 0; top: 0; width: 100%; height: 100%; }
-/* 台階：預先渲染的暖金色圖（images/menu/stairs/，dev/render_stairs.py 產生）。沒選到的比較淡，選到的亮一點，正在放的那首最亮。
-   每一階是自己的合成層（will-change），改不透明度、掃反光都不用重畫 */
-#menu-sound .vo-planks { position: absolute; inset: 0; pointer-events: none; }
-#menu-sound .vo-plank { position: absolute; will-change: opacity; opacity: calc(.06 + .74 * var(--lv)); transition: opacity .6s ease; }
-#menu-sound .vo-plank.sel { opacity: calc(.12 + .8 * var(--lv)); }
-#menu-sound .vo-plank.on { opacity: calc(.15 + .85 * var(--lv)); }
-#menu-sound .vo-plank img { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-user-drag: none; }
-/* 反光：裁成台階形狀（sound.js 設 clip-path）的一條亮帶，6 秒從左掃到右 */
-#menu-sound .vo-sheen { position: absolute; inset: 0; overflow: hidden; }
-#menu-sound .vo-sheen i {
-  position: absolute; top: 0; bottom: 0;
-  background: linear-gradient(90deg, transparent 42%, rgba(255, 248, 234, .45) 50%, transparent 58%);
-  will-change: transform; animation: vo-sheen 6s linear infinite;
+/* ---------- 聲音 #menu-sound（音量和漸層的角度見 js/sound.js） ---------- */
+/* --vo-a：清楚的角度（從左下角量，0 = 沿著下緣、90 = 沿著左緣；sound.js 依音量設）；--vo-f：每段邊界柔和的半寬。
+   註冊成角度才能用 transition 慢慢轉過去（沒註冊的變數會直接跳） */
+@property --vo-a { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+#menu-sound { --vo-a: 0deg; --vo-f: 3deg; transition: --vo-a .7s cubic-bezier(.3, .7, .3, 1); }
+html.reduce-motion #menu-sound { transition: none; }
+#menu-sound .vo-layers { position: absolute; inset: 0; pointer-events: none; }
+#menu-sound .vo-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; -webkit-user-drag: none; }
+/* 低解析度的小圖放大回舞台大小：最近鄰，一格一格的方塊 */
+#menu-sound .vo-px { image-rendering: pixelated; }
+/* 遮罩：以左下角為中心的 conic-gradient（CSS 的角度是從正上方順時針量，所以是 90° − 角度），
+   這一層只在「清楚的角度 + --o」以下看得到，再往上就透出底下更粗的那層 */
+#menu-sound .vo-masked {
+  -webkit-mask-image: conic-gradient(from 0deg at 0% 100%, transparent calc(90deg - var(--vo-a) - var(--o) - var(--vo-f)), #000 calc(90deg - var(--vo-a) - var(--o) + var(--vo-f)));
+  mask-image: conic-gradient(from 0deg at 0% 100%, transparent calc(90deg - var(--vo-a) - var(--o) - var(--vo-f)), #000 calc(90deg - var(--vo-a) - var(--o) + var(--vo-f)));
 }
-@keyframes vo-sheen { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
-html.reduce-motion #menu-sound .vo-sheen { display: none; }   /* 減少動態效果（系統設定或選單「互動」）：反光不掃 */
-#menu-sound .vo-step { cursor: pointer; outline: none; }
-#menu-sound .vo-flash { opacity: 0; pointer-events: none; }
-#menu-sound .vo-ghost { fill: none; stroke: #ffdcb0; stroke-opacity: .4; stroke-width: 1; transition: stroke-opacity .4s; }
-#menu-sound .vo-step.sel .vo-ghost { stroke-opacity: .75; }
-#menu-sound .vo-step.on .vo-ghost { stroke-opacity: .9; }
-#menu-sound .vo-spark { pointer-events: none; }
-/* 地名（HTML）：w × h 的長方形（台階真實的長寬比），js/sound.js 用 matrix3d 貼到那一階在畫面上的透視四邊形；
-   下緣 = 台階的前緣（近），上緣平躺時 = 後緣（遠），所以字是平躺在地板上、從觀眾這邊讀；
-   選到的、正在放的那一階，長方形繞著前緣立起來（sound.js 每一格重算 matrix3d）。點擊由下面的 SVG 台階接 */
-#menu-sound .vo-floor { position: absolute; inset: 0; pointer-events: none; }
-#menu-sound .vo-text {
-  position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box;
-  display: flex; align-items: flex-end; padding-bottom: 12px; white-space: nowrap;   /* 字貼著下緣（前緣）：立起來時像站在台階上 */
-  opacity: .78; transition: opacity .4s ease;
+#menu-sound .mn-stage { cursor: pointer; }
+/* 返回：掌心上的紅色大字（字形和設定頁的大字一樣），滑鼠移上去變亮、發紅光；英文／中文小字在下面 */
+#menu-sound .vo-big {
+  font-weight: 900; fill: #d81e2a; stroke: #ff9a8a; stroke-width: 1.5; stroke-opacity: .6; pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(255, 30, 30, .45)); transition: fill .2s, filter .2s;
 }
-#menu-sound .vo-line { display: inline-block; transform-origin: 0 100%; }   /* 平躺時沿著台階的深度拉長（sound.js 設 scaleY） */
-#menu-sound .vo-name {
-  font-family: Georgia, "Times New Roman", serif; font-weight: 700; letter-spacing: .05em; line-height: 1;   /* 筆畫粗細差不多的襯線體：Bodoni 的細線壓扁之後會不見 */
-  color: #fff3df; text-shadow: 0 0 .1em rgba(255, 170, 90, .9), 0 0 .35em rgba(255, 140, 60, .5);
-  transition: color .3s, text-shadow .3s;
-}
-#menu-sound .vo-sub { font-family: var(--sans); font-weight: 700; letter-spacing: .18em; color: #ffd9a8; text-shadow: 0 0 .3em rgba(255, 140, 60, .6); }
-#menu-sound .vo-text.sel { opacity: 1; }
-/* 正在放的那首：字全亮、發白光 */
-#menu-sound .vo-text.on { opacity: 1; }
-#menu-sound .vo-text.on .vo-name { color: #fffdf6; text-shadow: 0 0 .08em #fff, 0 0 .3em rgba(255, 200, 120, .95), 0 0 .7em rgba(255, 150, 60, .7); }
-/* 檔案還沒放：字變淡 */
-#menu-sound .vo-text.missing .vo-name { opacity: .55; }
-#menu-sound .vo-text.missing .vo-sub { color: #c9b9a9; }
+#menu-sound .vo-back.on .vo-big { fill: #ff3b3b; stroke-opacity: .9; filter: drop-shadow(0 0 10px rgba(255, 50, 40, .95)); }
+#menu-sound .vo-back-sub { font-size: 22px; font-weight: 700; letter-spacing: 7px; fill: #e8303a; opacity: .85; pointer-events: none; transition: fill .2s, opacity .2s; }
+#menu-sound .vo-back.on .vo-back-sub { fill: #ff5a50; opacity: 1; }
+#menu-sound .vo-back-hit { fill: transparent; cursor: pointer; }
 
 /* ---------- 互動 #menu-interaction ---------- */
 /* 三條警示條 + 返回；開 = 黃色清楚的字，關 = 灰字加一層馬賽克（js/interaction.js 的 SVG 濾鏡） */
@@ -358,6 +354,8 @@ html.reduce-motion #menu-sound .vo-sheen { display: none; }   /* 減少動態效
 /* ---------- 簡介的參考頁、作者頁 #menu-about-ref、#menu-about-author（共用 .ap） ---------- */
 /* 背景圖蓋滿畫面；中間一欄直的毛玻璃（backdrop-filter 模糊 + 半透明暗底），左右兩側直接看到背景圖 */
 .mn.ap { --ap-bg: url("../../images/menu/title.jpg"); --ap-w: 620px; }
+/* 作者頁的背景：左右兩格角色，臉在內容欄的兩側（build_assets.py --author；原作是 Susu 的作品，見參考頁第 3 頁） */
+.mn.ap#menu-about-author { --ap-bg: url("../../images/menu/author.webp"); }
 .mn.ap .mn-stage { background-image: var(--ap-bg); background-size: cover; }
 .mn.ap .ap-col {
   position: absolute;
@@ -399,6 +397,9 @@ html.reduce-motion #menu-sound .vo-sheen { display: none; }   /* 減少動態效
 .mn.ap .ap-back::before { content: "\2190  "; }
 .mn.ap .ap-back:hover { opacity: 1; transform: translateX(-4px); }
 .mn.ap .ap-back-sub { margin-left: 10px; font-family: var(--sans); font-size: 14px; color: var(--pink); }
+/* 中文、日文介面：標題、返回的大字是明體，小字是英文（Bodoni）；英文介面照上面原本的：Bodoni 大字、中文小字 */
+html:not([lang="en"]) .mn.ap .ap-en, html:not([lang="en"]) .mn.ap .ap-back-en { font-family: "Noto Serif TC", "Source Han Serif TC", "Source Han Serif", "Yu Mincho", "PMingLiU", serif; font-weight: 900; }
+html:not([lang="en"]) .mn.ap .ap-sub, html:not([lang="en"]) .mn.ap .ap-back-sub { font-family: var(--serif); }
 /* 手機直向：欄佔滿整個螢幕（寬度見 about-page.js），不要邊線和陰影，內距和標題跟著縮 */
 /* ---------- 參考頁的漫畫 #menu-about-ref.rf（references.html；格子由 screens/menu/dev/build_refs.py 產生，換頁在 js/references.js） ---------- */
 /* 漫畫紙整張放進視窗（不裁邊）；後面的主選單圖模糊、壓暗，只在視窗不是 16:9 時從兩側（或上下）露出來 */
@@ -435,34 +436,63 @@ html.reduce-motion .mn.rf .rf-p img { transition: none; transform: none; }
 .mn.rf .rf-cap:hover, .mn.rf .rf-cap:focus-visible { background: #151515; color: #fff; box-shadow: 4px 4px 0 var(--pink); }
 
 /* 影片那格（還沒有截圖：黑底、播放鍵、影片編號） */
-.mn.rf .rf-video { background: #151515; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-.mn.rf .rf-play { width: 0; height: 0; margin: 0 0 6px 12px; border-left: 46px solid #fff; border-top: 27px solid transparent; border-bottom: 27px solid transparent; transition: border-color .15s; }
+/* 影片那格：截圖鋪滿，右下角疊一塊暗的漸層，上面放播放鍵、影片編號（左下角是上傳者的說明框，不和它擠） */
+.mn.rf .rf-video { background: #151515; color: #fff; }
+.mn.rf .rf-video::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top left, rgba(0, 0, 0, .78), rgba(0, 0, 0, 0) 55%); pointer-events: none; }
+.mn.rf .rf-vid { position: absolute; right: 44px; bottom: 58px; z-index: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; text-shadow: 0 1px 6px rgba(0, 0, 0, .7); }
+.mn.rf .rf-video .rf-frame { z-index: 2; }
+.mn.rf .rf-play { width: 0; height: 0; margin: 0 4px 6px 0; border-left: 40px solid #fff; border-top: 24px solid transparent; border-bottom: 24px solid transparent; filter: drop-shadow(0 1px 6px rgba(0, 0, 0, .6)); transition: border-color .15s; }
 .mn.rf .rf-video:hover .rf-play, .mn.rf .rf-video:focus-visible .rf-play { border-left-color: var(--pink); }
 .mn.rf .rf-vid-id { font-family: var(--serif); font-size: 32px; letter-spacing: .08em; }
 .mn.rf .rf-vid-what { font-size: 16px; letter-spacing: .3em; color: #ff9cc3; }
 
-/* 說明那格（Cut-in 頁右下）：純文字 */
-.mn.rf .rf-note { display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; padding: 34px 44px 34px 52px; font-size: 19px; line-height: 1.75; user-select: text; -webkit-user-select: text; }
-.mn.rf .rf-note p { margin: 0 0 14px; }
-.mn.rf .rf-note .rf-fine { margin: 6px 0 0; font-size: 14px; opacity: .6; }
+/* 換頁格（每頁右下角，上下兩小格）：上一頁、下一頁是 <button data-go>，離開是 <a class="rf-exit">。
+   白底加淡淡的網點；rf-bwd（上面那格，往回）箭頭朝左、字靠左下，rf-fwd（下面那格，往前）箭頭朝右、字靠右下。
+   滑鼠移上去（或 Tab 選到）整格反白成黑底、框線變粉紅，和說明框的反白一樣 */
+.mn.rf .rf-go {
+  border: 0; padding: 0; margin: 0; font: inherit; color: #151515; text-align: left; cursor: pointer;
+  background: #fff radial-gradient(circle, rgba(21, 21, 21, .12) 1.7px, transparent 2.2px) 0 0 / 12px 12px;
+  transition: background-color .15s, color .15s;
+}
+.mn.rf .rf-go:hover, .mn.rf .rf-go:focus-visible { background-color: #151515; background-image: radial-gradient(circle, rgba(255, 79, 154, .32) 1.7px, transparent 2.2px); color: #fff; }
+.mn.rf .rf-go-txt { position: absolute; bottom: 26px; display: flex; flex-direction: column; gap: 3px; line-height: 1.15; white-space: nowrap; }
+.mn.rf .rf-bwd .rf-go-txt { left: 34px; align-items: flex-start; }
+.mn.rf .rf-fwd .rf-go-txt { right: 34px; align-items: flex-end; }
+.mn.rf .rf-go-big { font-family: var(--serif); font-weight: 700; font-size: 44px; letter-spacing: .04em; }
+html:not([lang="en"]) .mn.rf .rf-go-big { font-family: "Noto Serif TC", "Source Han Serif TC", "Source Han Serif", "Yu Mincho", "PMingLiU", serif; font-weight: 900; }
+.mn.rf .rf-go-sub { font-family: var(--serif); font-size: 14px; letter-spacing: .3em; color: var(--pink); }
+.mn.rf .rf-go-to { margin-top: 6px; font-size: 15px; letter-spacing: .08em; opacity: .65; }
+.mn.rf .rf-go-arrow { position: absolute; top: 18px; font-family: var(--serif); font-size: 64px; line-height: 1; transition: transform .2s; }
+.mn.rf .rf-bwd .rf-go-arrow { left: 30px; }
+.mn.rf .rf-fwd .rf-go-arrow { right: 30px; }
+.mn.rf .rf-bwd .rf-go-arrow::before { content: "\2190"; }
+.mn.rf .rf-fwd .rf-go-arrow::before { content: "\2192"; }
+.mn.rf .rf-bwd:hover .rf-go-arrow { transform: translateX(-6px); }
+.mn.rf .rf-fwd:hover .rf-go-arrow { transform: translateX(6px); }
+html.reduce-motion .mn.rf .rf-go-arrow { transition: none; transform: none; }
 
-/* 頁尾：返回、標題、換頁 */
-.mn.rf .rf-foot { position: absolute; left: 30px; right: 30px; top: 872px; height: 56px; display: flex; align-items: center; gap: 30px; }
-.mn.rf .ap-back { align-self: center; margin: 0; opacity: .8; }
-.mn.rf .rf-head { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 14px; }
-.mn.rf .ap-en { font-size: 34px; color: #151515; }
-.mn.rf .ap-sub { margin: 0; font-size: 15px; }
-.mn.rf .rf-lead { margin: 0 0 0 10px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; opacity: .6; }
-.mn.rf .rf-nav { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
-.mn.rf .rf-num { font-family: var(--serif); font-size: 20px; }
-.mn.rf .rf-cur { font-size: 30px; }
-.mn.rf .rf-ch { display: none; font-size: 15px; letter-spacing: .1em; }
-.mn.rf .rf-ch.on { display: inline; }
-.mn.rf .rf-nav button { width: 44px; height: 44px; border: 2px solid #151515; border-radius: 50%; text-align: center; font-family: var(--serif); font-size: 30px; line-height: 38px; transition: background .15s, color .15s, opacity .15s; }
-.mn.rf .rf-prev::before { content: "\2039"; }
-.mn.rf .rf-next::before { content: "\203A"; }
-.mn.rf .rf-nav button:hover:not(:disabled), .mn.rf .rf-nav button:focus-visible { background: #151515; color: #fff; outline: none; }
-.mn.rf .rf-nav button:disabled { opacity: .2; cursor: default; }
+/* 背景音樂那頁（第 4 頁）：每格一首，連到官方的 YouTube 影片。沒有截圖（不下載別人的縮圖）：
+   地區的代表色當底、加網點，大字是地區名（照介面語言：中文 → 中文大字＋英文小字、日文 → 日文大字＋英文小字、英文 → 英文大字＋中文小字），
+   下面是曲名，右上角一個播放鍵；滑鼠移上去底色變深、播放鍵變粉紅 */
+.mn.rf .rf-music {
+  color: #fff;
+  background: var(--c) radial-gradient(circle, rgba(255, 255, 255, .16) 1.7px, transparent 2.2px) 0 0 / 12px 12px;
+  transition: background-color .15s;
+}
+.mn.rf .rf-music:hover, .mn.rf .rf-music:focus-visible { background-color: #151515; }
+.mn.rf .rf-mu-txt { position: absolute; left: 40px; right: 40px; bottom: 34px; display: flex; flex-direction: column; gap: 4px; line-height: 1.15; }
+.mn.rf .rf-mu-big { font-family: var(--serif); font-weight: 700; font-size: 58px; letter-spacing: .03em; }
+html:not([lang="en"]) .mn.rf .rf-mu-big { font-family: "Noto Serif TC", "Source Han Serif TC", "Source Han Serif", "Yu Mincho", "PMingLiU", serif; font-weight: 900; }
+.mn.rf .rf-mu-sub { font-family: var(--serif); font-size: 15px; letter-spacing: .3em; opacity: .8; }
+html[lang="en"] .mn.rf .rf-mu-sub { font-family: "Noto Serif TC", "Source Han Serif TC", "Yu Mincho", "PMingLiU", serif; letter-spacing: .2em; }
+.mn.rf .rf-mu-title { margin-top: 10px; font-size: 17px; letter-spacing: .04em; opacity: .9; white-space: normal; }
+.mn.rf .rf-mu-yt { font-family: var(--serif); font-size: 12px; letter-spacing: .3em; opacity: .6; }
+.mn.rf .rf-music .rf-play { position: absolute; right: 40px; top: 34px; margin: 0; }
+.mn.rf .rf-music:hover .rf-play, .mn.rf .rf-music:focus-visible .rf-play { border-left-color: var(--pink); }
+
+/* 上緣留白的版權小字（像漫畫頁邊的小字），每頁共用 */
+.mn.rf .rf-rights { position: absolute; top: 8px; right: 34px; margin: 0; font-size: 12px; line-height: 14px; letter-spacing: .04em; white-space: nowrap; opacity: .5; }
+
 
 @media (max-width: 700px) { .mn.ap .ap-col { padding: 64px 30px 30px; border: 0; box-shadow: none; } .mn.ap .ap-en { font-size: 40px; } }
 
@@ -517,9 +547,10 @@ html.reduce-motion .mn *::before { transition: none !important; animation: none 
 /* ---------- 簡介的交互頁 #menu-about-interaction：螢幕堆（about-interaction.js） ---------- */
 /* 三層：牆（舞台的底色，圖上是透明的）→ 七個螢幕的內容（五個操作、說明、BACK）（.ai-screens）→ 圖（.ai-art，螢幕的地方挖空，不擋滑鼠）。
    螢幕的內容畫得比挖空的範圍大一圈，多的被圖的外框蓋住 */
-#menu-about-interaction .mn-stage { background: radial-gradient(110% 85% at 50% 8%, #2d3747, #171c27 72%); }
+/* 整頁是綠色單色螢幕（圖由 build_assets.py 的 about_interaction() 轉成綠色磷光）：牆、螢幕的內容也只用同一種綠的深淺 */
+#menu-about-interaction .mn-stage { background: radial-gradient(110% 85% at 50% 8%, #10261a, #06100a 72%); }
 #menu-about-interaction .ai-art { position: absolute; inset: 0; background: url("../../images/menu/about-interaction.webp") center / 100% 100% no-repeat; pointer-events: none; }
-#menu-about-interaction .ai-screens { position: absolute; inset: 0; --ink: #caa0bc; --lit: #fff1fa; --glow: #ff7fcf; }
+#menu-about-interaction .ai-screens { position: absolute; inset: 0; --ink: #6fd06a; --lit: #e4ffd6; --glow: #4dff5e; }
 #menu-about-interaction .ai-key, #menu-about-interaction .ai-view {
   position: absolute;
   left: 0;                          /* 位置、大小、角度由 about-interaction.js 的 place() 用 matrix3d 貼到螢幕的四個角 */
@@ -528,7 +559,7 @@ html.reduce-motion .mn *::before { transition: none !important; animation: none 
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(75% 75% at 50% 45%, #2a2029, #17121a);
+  background: radial-gradient(75% 75% at 50% 45%, #0f2416, #06110a);
   overflow: hidden;
 }
 /* 掃描線 */
@@ -541,7 +572,10 @@ html.reduce-motion .mn *::before { transition: none !important; animation: none 
 }
 #menu-about-interaction .ai-screens svg { display: block; fill: var(--ink); opacity: .8; transition: fill .12s, opacity .12s, filter .12s; }
 /* 選中的螢幕：亮起來 */
-#menu-about-interaction .ai-key.on { background: radial-gradient(75% 75% at 50% 45%, #4a2a45, #1f1422); }
+/* 可以點的螢幕（五個操作、BACK）：字用選單的粉紅（--pink），和綠色的說明螢幕、圖分得開，一眼看得出哪裡能點；選中時亮成淡粉紅加粉紅的光 */
+#menu-about-interaction .ai-key { --ink: var(--pink); --lit: #ffd6e7; --glow: var(--pink); cursor: pointer; }
+#menu-about-interaction .ai-key svg { opacity: .95; filter: drop-shadow(0 0 4px rgba(255, 61, 138, .55)); }
+#menu-about-interaction .ai-key.on { background: radial-gradient(75% 75% at 50% 45%, #3b1427, #14070d); }
 #menu-about-interaction .ai-key.on svg { fill: var(--lit); opacity: 1; filter: drop-shadow(0 0 5px var(--glow)) drop-shadow(0 0 12px var(--glow)); }
 /* 說明的螢幕：沒選是臉，選了是字 */
 #menu-about-interaction .ai-view p {
@@ -651,10 +685,13 @@ html[lang="ja"] #menu-about-art .ar-sheet, html[lang="ja"] #menu-about-art .ar-p
 }
 #menu-about-art .ar-pop.open figure { transform: none; }
 #menu-about-art .ar-pop.instant, #menu-about-art .ar-pop.instant figure { transition: none; }
-/* 圖是試算表裡選取中的圖片物件：細框、四邊和四角八個圓點、上面一個旋轉把手（只是樣子，不能拖） */
-#menu-about-art .ar-obj { position: relative; outline: 1px solid #8a8a8a; }
-#menu-about-art .ar-obj img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; }
-#menu-about-art .ar-obj img.px { image-rendering: pixelated; }
+/* 圖是試算表裡選取中的圖片物件：細框、四邊和四角八個圓點、上面一個旋轉把手，和試算表一樣真的可以拖（about-art.js）：
+   .ar-obj 只是佔位（16:9，原本的大小和位置），.ar-box 是那張圖，JS 設它的位置、大小和旋轉角度 */
+#menu-about-art .ar-obj { position: relative; aspect-ratio: 16 / 9; }
+#menu-about-art .ar-box { position: absolute; left: 0; top: 0; width: 100%; height: 100%; outline: 1px solid #8a8a8a; cursor: move; touch-action: none; user-select: none; -webkit-user-select: none; }
+#menu-about-art .ar-box img { display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }   /* 拉邊上的圓點就照試算表把圖拉扁、拉長 */
+#menu-about-art .ar-box img.px { image-rendering: pixelated; }
+#menu-about-art .ar-obj i::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; }   /* 點得到的範圍比圓點大一圈 */
 #menu-about-art .ar-obj i {
   --d: calc(11px * var(--k) + 3px);
   position: absolute;
@@ -680,8 +717,10 @@ html[lang="ja"] #menu-about-art .ar-sheet, html[lang="ja"] #menu-about-art .ar-p
   left: 50%;
   top: calc(-26px * var(--k) - 8px);
   border-color: #8a8a8a;
+  cursor: grab;
   background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.5 9.5A6.5 6.5 0 1 0 18.5 13'/%3E%3Cpath d='M18.2 5.2v4.6h-4.6'/%3E%3C/svg%3E") center / 72% no-repeat;
 }
+#menu-about-art .ar-box.rotating, #menu-about-art .ar-box.rotating i.ar-rot { cursor: grabbing; }
 #menu-about-art .ar-pop figcaption {
   display: flex;
   align-items: baseline;

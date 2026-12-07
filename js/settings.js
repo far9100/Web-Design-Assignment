@@ -14,17 +14,18 @@
 //   motion   true | false          動態效果（轉場、提示動畫、火花……）；系統設定「減少動態」時預設 false
 //   hints    true | false          操作提示（Cut-in 的說明文字、偏振片的提示動畫、手機的滑動提示）
 //   pinned   true | false          常駐顯示：切線、白線、把手一直顯示，不淡出（偏振片、Cut-in；畫風交換的切線本來就一直在）
-//   bgm      地區的 id | ''         背景音樂（js/bgm.js）：'mondstadt'、'liyue'……，'' 是不放；在「設定 → 聲音」選
+//   bgm      曲子的 id | ''         背景音樂（js/bgm.js）目前（或停頓之後下一首）是哪一首：'mondstadt'、'liyue'……；'' 是還沒開始（開始時隨機挑）。
+//                                 不是使用者選的，是 bgm.js 自己記的，換頁時跟著網址帶過去，新的頁面才接得上同一首
 //
 // 這個檔案要比 js/show.js 和所有畫面的程式先載入。
 window.Settings = (function () {
   var systemReduce = false;
   try { systemReduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* 忽略 */ }
 
-  var VOLUME_MAX = 6;
+  var VOLUME_MAX = 10;
   var HTML_LANG = { zh: 'zh-Hant', ja: 'ja', en: 'en' };
   var TITLE = { zh: '同圖異畫', ja: '同図異画', en: 'One Image, Many Styles' };
-  var state = { lang: 'zh', volume: 3, motion: !systemReduce, hints: true, pinned: false, bgm: 'mondstadt' };
+  var state = { lang: 'zh', volume: 5, motion: !systemReduce, hints: true, pinned: false, bgm: '' };
   var subs = {};
 
   function t(d) {

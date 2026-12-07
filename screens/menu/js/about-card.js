@@ -13,6 +13,8 @@
      沒選中的字是暗部的畫法：單向的稀疏排線 + 細輪廓；
      選中的字是亮部的畫法：兩個方向交叉的密排線 + 粗輪廓，外面一圈同色的光（只換畫法，不換大小、位置）。
    小字（參考、交互……）不貼進梯形，放在字靠手那端的右邊，大小固定才讀得到。
+   這裡是全站「大字 = 介面語言、小字 = 另一種語言」規則的例外（見 README）：大字一律英文。試過照規則改成中日文大字，
+   兩個字的詞被塞進細長的扇形、透視拉得很大，字疊在一起讀不出來。
    英文字體用 Rockwell（Windows 內建的粗襯線，筆畫粗細一致；Bodoni 的細線在排線裡看不清楚），沒有的電腦退回其他粗襯線字。
    操作：↑ ↓ 或 ← → 選擇、滑鼠移到哪一道扇形就選哪個；Enter／空白鍵或點一下進入；Esc 或選 BACK 回主選單。
    INTERACTION 進交互頁 #menu-about-interaction（about-interaction.js）、ART 進美術頁 #menu-about-art（about-art.js）；
@@ -21,7 +23,7 @@
   var ID = 'menu-about';
   var W = 1672, H = 941;
   var ITEMS = [
-    { en: 'REFERENCES',  sub: { zh: '參考', ja: '参考', en: '' }, page: 'references.html' },   // page：獨立的 HTML 檔（js/pages.js 換頁）
+    { en: 'REFERENCES',  sub: { zh: '參考', ja: '参考', en: '' }, page: 'references.html' },   // page：獨立的 HTML 檔，在同一個分頁換過去（js/pages.js）
     { en: 'INTERACTION', sub: { zh: '交互', ja: '操作', en: '' }, go: 'menu-about-interaction' },
     { en: 'ART',         sub: { zh: '美術', ja: '美術', en: '' }, go: 'menu-about-art' },
     { en: 'AUTHOR',      sub: { zh: '作者', ja: '作者', en: '' }, page: 'author.html' },
@@ -212,6 +214,7 @@
     if (i !== sel) select(i, true);
     var b = els[i].b; b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
     Sound.play(ITEMS[i].back ? 'back' : 'select');
+    // page（參考、作者）是另一個 HTML 檔：在同一個分頁換過去（js/pages.js 的 Pages.go），回來也一樣
     MN.wait(160, function () { if (ITEMS[i].page) Pages.go(ITEMS[i].page); else Show.go(ITEMS[i].go); });
   }
 

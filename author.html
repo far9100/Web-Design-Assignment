@@ -10,7 +10,7 @@
 <title data-ja="作者 · 同図異画" data-en="Author · One Image, Many Styles">作者 · 同圖異畫</title>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="screens/menu/style.css">
-<link rel="preload" as="image" href="images/menu/title.jpg">
+<link rel="preload" as="image" href="images/menu/author.webp">
 </head>
 <body>
 
@@ -18,8 +18,8 @@
   <div class="mn-stage" data-w="1672" data-h="941">
     <article class="ap-col" aria-label="作者" data-aria-ja="作者" data-aria-en="Author">
       <header class="ap-head">
-        <h2 class="ap-en">AUTHOR</h2>
-        <p class="ap-sub" data-ja="作者" data-en="">作者</p>
+        <h2 class="ap-en" data-ja="作者" data-en="AUTHOR">作者</h2>
+        <p class="ap-sub" data-ja="AUTHOR" data-en="作者">AUTHOR</p>
       </header>
       <div class="ap-body">
         <h3 data-ja="プロフィール" data-en="PROFILE">基本資料</h3>
@@ -42,20 +42,19 @@
         <h3 data-ja="この作品について" data-en="ABOUT THIS WORK">關於本作品</h3>
         <p data-ja="「ウェブビジュアルプログラミング」の課題です。" data-en="A course project for Web Visual Programming.">「網頁視覺程式設計」課程作業。</p>
       </div>
-      <a class="ap-back" href="D2_index.html#menu-about"><span class="ap-back-en">BACK</span><span class="ap-back-sub" data-ja="戻る" data-en="">返回</span></a>
+      <a class="ap-back" href="D2_index.html#menu-about"><span class="ap-back-en" data-ja="戻る" data-en="BACK">返回</span><span class="ap-back-sub" data-ja="BACK" data-en="返回">BACK</span></a>
     </article>
   </div>
 </section>
 
-<!-- 背景音樂（js/bgm.js）：七個地區各一首，在「設定 → 聲音」選；loop 播完重來，preload="none" 選到才讀檔（不拖慢網頁打開）。
-     檔案放在 audio/，檔名照下面的 src（mp3）。還沒放的那首，聲音頁會標「未放音樂」。 -->
-<audio class="bgm" data-region="mondstadt" src="audio/mondstadt.mp3" loop preload="none" title="蒙德"></audio>
-<audio class="bgm" data-region="liyue" src="audio/liyue.mp3" loop preload="none" title="璃月"></audio>
-<audio class="bgm" data-region="inazuma" src="audio/inazuma.mp3" loop preload="none" title="稻妻"></audio>
-<audio class="bgm" data-region="sumeru" src="audio/sumeru.mp3" loop preload="none" title="須彌"></audio>
-<audio class="bgm" data-region="fontaine" src="audio/fontaine.mp3" loop preload="none" title="楓丹"></audio>
-<audio class="bgm" data-region="natlan" src="audio/natlan.mp3" loop preload="none" title="納塔"></audio>
-<audio class="bgm" data-region="nodkrai" src="audio/nodkrai.mp3" loop preload="none" title="挪德卡萊"></audio>
+<!-- 背景音樂（js/bgm.js）：六首隨機輪流播，一首播完停五秒左右再隨機換下一首（不會連著同一首）；preload="none" 要放才讀檔（不拖慢網頁打開）。
+     檔案放在 audio/，檔名照下面的 src（m4a）。 -->
+<audio class="bgm" data-region="mondstadt" src="audio/mondstadt.m4a" preload="none" title="風所愛之城"></audio>
+<audio class="bgm" data-region="liyue" src="audio/liyue.m4a" preload="none" title="璃月"></audio>
+<audio class="bgm" data-region="inazuma" src="audio/inazuma.m4a" preload="none" title="稻妻"></audio>
+<audio class="bgm" data-region="sumeru" src="audio/sumeru.m4a" preload="none" title="須彌"></audio>
+<audio class="bgm" data-region="fontaine" src="audio/fontaine.m4a" preload="none" title="楓丹"></audio>
+<audio class="bgm" data-region="nodkrai" src="audio/nodkrai.m4a" preload="none" title="挪德卡萊"></audio>
 
 <!-- 換頁時的黑幕：一打開是黑的，背景圖好了才淡入（js/pages.js） -->
 <div id="veil" class="on" aria-hidden="true"></div>

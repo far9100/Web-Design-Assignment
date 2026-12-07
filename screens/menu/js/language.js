@@ -1,4 +1,4 @@
-/* 語言（#menu-language）：一張去背的圖（Cut-in 的遐蝶）上橫貼著四條撕過的紙條，由上到下是「中文」「日本語」「English」「返回」。
+/* 語言（#menu-language）：一張去背的圖（《原神》的 Linnea（リンネア），images/cutin/linnea-*.webp，用 Cut-in 的 build_assets.py 做的）上橫貼著四條撕過的紙條，由上到下是「中文」「日本語」「English」「返回」。
    紙條像濾鏡：紙條蓋住的地方，底下的圖換成另一種畫風（images/cutin/ 現成的畫風層）；紙條外面是原圖。
    紙條上印著字：沒選的語言半透明，目前的語言不透明、紙條底下露出一條粉紅紙邊；滑鼠移上去的那條字變深一點。
    點語言的紙條或用 ↑ ↓ 換語言（馬上套用到整個專案）；點「返回」或按 Esc 回到設定。
@@ -6,19 +6,19 @@
 (function () {
   var ID = 'menu-language';
   var W = 1672, H = 941;
-  var IMG = 'images/cutin/castorice-';
+  var IMG = 'images/cutin/linnea-';
   var CJK = '"Noto Serif TC", "Source Han Serif TC", "Source Han Serif", "Yu Mincho", "PMingLiU", serif';
   var SERIF = '"Bodoni Moda", "Bodoni MT", "Didot", serif';
   // 四條紙條都橫過整個畫面（x0、x1 是本地座標，中心在舞台正中），由上到下：中文、日本語、English、返回
   var STRIPS = [
     { lang: 'zh', word: '中文', style: 'line',
-      cy: 140, h: 164, rot: -3, x0: -1000, x1: 1000, tx: 120, ty: 50, size: 136, font: CJK, ls: 34 },
+      cy: 140, h: 164, rot: -3, x0: -1000, x1: 1000, tx: -330, ty: 50, size: 136, font: CJK, ls: 34 },
     { lang: 'ja', word: '日本語', style: 'riso',
-      cy: 360, h: 164, rot: 2, x0: -1000, x1: 1000, tx: 60, ty: 50, size: 132, font: CJK, ls: 14 },
+      cy: 360, h: 164, rot: 2, x0: -1000, x1: 1000, tx: -390, ty: 50, size: 132, font: CJK, ls: 14 },
     { lang: 'en', word: 'English', style: 'poster',
-      cy: 580, h: 164, rot: -2.4, x0: -1000, x1: 1000, tx: 110, ty: 30, size: 146, font: SERIF, ls: 0 },
+      cy: 580, h: 164, rot: -2.4, x0: -1000, x1: 1000, tx: -330, ty: 30, size: 146, font: SERIF, ls: 0 },
     { go: 'back', word: { zh: '返回', ja: '戻る', en: 'BACK' }, style: 'gray',
-      cy: 800, h: 164, rot: 1.6, x0: -1000, x1: 1000, tx: 80, ty: 42, size: 112, ls: 20, font: SERIF.replace(', serif', ', ') + CJK }
+      cy: 800, h: 164, rot: 1.6, x0: -1000, x1: 1000, tx: -370, ty: 42, size: 112, ls: 20, font: SERIF.replace(', serif', ', ') + CJK }
   ];
   var LANGS = STRIPS.filter(function (s) { return s.lang; }).map(function (s) { return s.lang; });
 

@@ -33,12 +33,15 @@ window.Show = (function () {
   function inCycle(i) { return screens[i].getAttribute('data-cycle') !== 'off'; }
   var MENU = names.indexOf('menu');
 
-  // 網址可以指定從哪一組開始（開發用）：D2_index.html#cutin，或用數字 D2_index.html#2（第幾組作品，不算選單）
+  // 網址可以指定從哪一組開始：D2_index.html#cutin，或用數字 D2_index.html#2（第幾組作品，不算選單）。
+  // 參考頁、作者頁的 BACK 就是用 #menu-about 回到簡介。
+  // 只用一次：讀完就把 # 從網址拿掉，之後按 F5 重新整理一律從第一組（主選單）開始。
   var h = decodeURIComponent(location.hash.slice(1));
   if (h) {
     var i = names.indexOf(h);
     if (i < 0 && /^\d+$/.test(h)) i = names.indexOf(names.filter(function (n, k) { return !hub(k); })[+h - 1]);
     if (i >= 0 && i < names.length) cur = i;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 忽略 */ }
   }
   screens.forEach(function (el, i) { el.hidden = i !== cur; });
 

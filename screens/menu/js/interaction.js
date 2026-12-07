@@ -1,7 +1,7 @@
-/* 互動（#menu-interaction）：三條直的（稍微斜）警示條把畫面切成四欄，每欄是一個角色（images/cutin/ 的原圖），最右邊再一條「返回」。
+/* 互動（#menu-interaction）：三條直的（稍微斜）警示條把畫面切成四欄，每欄是一個角色（images/menu/ia-*.webp），最右邊再一條「返回」。
    （語言頁已經用了橫的紙條，這裡用直的。）
    警示條上重複印著設定和狀態，例如「動態效果：開」。點一下警示條就切換：字先打上馬賽克、換成「動態效果：關」再顯現。
-   開的時候字是黃色、清楚的；關的時候字是灰的，並留著一層輕微的馬賽克。
+   開的時候字是黃色、關的時候字是灰色，兩種都是清楚的字（馬賽克只在切換的那一下出現）。
    動態效果開著時警示條上的字會一直往同一個方向慢慢捲動（關掉就停住，警示條本身就是示範）。
    捲動用的是 <marquee>（放在 SVG 的 <foreignObject> 裡，跟著警示條一起斜、一起套馬賽克）。
    一般的 scroll 模式字跑完會空一段；這裡讓 marquee 量到的內容只有「一段字」寬，看得到的卻是一整條溢出的長字（見 seamless()），
@@ -16,10 +16,10 @@
 (function () {
   var ID = 'menu-interaction';
   var W = 1672, H = 941;
-  var IMG = 'images/cutin/';
+  var IMG = 'images/menu/ia-';
   var SANS = '"Noto Sans TC", "Microsoft JhengHei", "Yu Gothic", "Meiryo", sans-serif';
   var ON = '#ffd23c', GRAY = '#8b8792';       // 開 = 黃色（警示條的顏色），關 = 灰色
-  var PX_OFF = 3.5, PX_PEAK = 16;              // 馬賽克格子的大小：關的時候、切換到一半的時候
+  var PX_PEAK = 16;                            // 切換到一半時馬賽克格子的大小（停下來的字不打馬賽克：斜的格子會糊）
   var MQ_AMOUNT = 2, MQ_DELAY = 55;            // <marquee> 每 55ms 移 2px ≈ 36 px / 秒（scrolldelay < 60 要加 truespeed）
 
   // 警示條：cx 是在畫面正中間高度的 x、rot 是角度（90 = 正直，字由上往下讀）、h 是寬度（粗細）
@@ -30,14 +30,21 @@
     { go: 'back', cx: W - 33, rot: 90, h: 66, label: { zh: '返回', ja: '戻る', en: 'BACK' } }
   ];
   var STATE = { on: { zh: '開', ja: 'オン', en: 'ON' }, off: { zh: '關', ja: 'オフ', en: 'OFF' } };
-  // 四欄：角色、底色、臉的位置（原圖 1600×900 的座標）、臉要放在畫面的哪個高度、放大倍數；臉的 x 放在這一欄的中間
-  // （這批圖是填滿長方形的畫面，不是只有角色，所以圖一定要蓋滿整欄：位置會被限制在不露出圖邊的範圍）
-  var PANELS = [
-    { ch: 'firefly', bg: '#24575a', face: [1100, 500], to: 360, s: 1.2 },
-    { ch: 'castorice', bg: '#43356a', face: [960, 440], to: 560, s: 1.2 },
-    { ch: 'hyacine', bg: '#93506a', face: [1170, 300], to: 380, s: 1.2 },
-    { ch: 'silverwolf', bg: '#37365f', face: [1140, 310], to: 540, s: 1.2 }
-  ];
+  // 角色：裁好的圖的大小、那一欄的底色（圖是透明背景，底色加網點從角色四周透出來）、表情的中心（兩眼和嘴的中間）、臉的高度 fh（額頭到下巴）。
+  // 座標都以「從原圖裁出來、還沒放大」的圖計（build_assets.py 的 IA_CROPS）：網頁用的圖放大幾倍都可以，只看長寬比
+  var CHARS = {
+    nefer: { size: [290, 500], bg: '#24574a', face: [128, 265], fh: 140 },
+    furina: { size: [460, 740], bg: '#2f3d73', face: [232, 281], fh: 225 },
+    ayaka: { size: [580, 980], bg: '#93506a', face: [290, 540], fh: 350 },
+    mavuika: { size: [320, 450], bg: '#3a2c44', face: [157, 178], fh: 120 }
+  };
+  // 排法：FACE 是臉的高度佔畫面高度的比例（不超過 1/2）；COLS 是四欄由左到右 [角色, 表情中心放在畫面的哪個高度, 往右挪多少, 這一位再縮小多少倍]（後兩個可省略）。
+  // 表情中心的 x 放在這一欄在那個高度的正中間（欄是梯形，上下寬度不一樣）；圖還是蓋滿整欄（位置限制在不露出圖邊的範圍）。
+  // 臉佔 0.42 時四位的眼睛和嘴都放得進欄裡（試過 1/2：臉比欄寬，一定有眼睛被警示條切到）。
+  // 欄的上下寬度不一樣，所以臉一高一低：第二、四欄上面寬（臉放高），第一、三欄下面寬（臉放低）；
+  // 瑪薇卡的臉在原圖的上緣，只能放高，所以排在最右欄
+  var FACE = 0.42;
+  var COLS = [['nefer', 520], ['furina', 330, 0, 0.92], ['ayaka', 530], ['mavuika', 370]];
 
   var sec = MN.screen(ID, { enter: enter, leave: leave });
   var svg = sec.querySelector('svg');
@@ -54,28 +61,42 @@
   MN.svg('feDropShadow', { dx: 0, dy: 6, stdDeviation: 8, 'flood-color': '#000', 'flood-opacity': '.6' }, sh);
 
   // ---------- 四欄角色（最後一欄一直延伸到畫面右邊，返回那條蓋在上面） ----------
-  PANELS.forEach(function (p, i) {
-    var left = i === 0 ? null : TAPES[i - 1], right = i === PANELS.length - 1 ? null : TAPES[i];
-    var y0 = -40, y1 = H + 40;
-    var pts = [
-      [left ? lineX(left, y0) : -40, y0], [right ? lineX(right, y0) : W + 40, y0],
-      [right ? lineX(right, y1) : W + 40, y1], [left ? lineX(left, y1) : -40, y1]
-    ];
-    var cp = MN.svg('clipPath', { id: 'ia-p' + i }, defs);
-    MN.svg('polygon', { points: MN.pts(pts) }, cp);
-    var g = MN.svg('g', { 'clip-path': 'url(#ia-p' + i + ')' }, svg);
-    MN.svg('rect', { x: 0, y: 0, width: W, height: H, fill: p.bg }, g);
-    MN.svg('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#ia-dots)' }, g);
-    // 臉放在這一欄中間（返回那條右邊的窄條不算）
-    var xs = pts.map(function (q) { return q[0]; });
-    var cx0 = Math.max(0, Math.min.apply(null, xs)), cx1 = Math.min(W, Math.max.apply(null, xs));
-    var midX = ((left ? left.cx : 0) + (right ? right.cx : TAPES[TAPES.length - 1].cx)) / 2;
-    var k = p.s * W / 1600, iw = 1600 * k, ih = 900 * k;
-    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-    MN.svg('image', {
-      href: IMG + p.ch + '-full.webp', width: iw, height: ih,
-      x: clamp(midX - p.face[0] * k, cx1 - iw, cx0), y: clamp(p.to - p.face[1] * k, H - ih, 0)
-    }, g);
+  var NCOL = TAPES.length;
+  var cols = [];
+  for (var ci = 0; ci < NCOL; ci++) {
+    (function (i) {
+      var left = i === 0 ? null : TAPES[i - 1], right = i === NCOL - 1 ? null : TAPES[i];
+      var y0 = -40, y1 = H + 40;
+      var pts = [
+        [left ? lineX(left, y0) : -40, y0], [right ? lineX(right, y0) : W + 40, y0],
+        [right ? lineX(right, y1) : W + 40, y1], [left ? lineX(left, y1) : -40, y1]
+      ];
+      var cp = MN.svg('clipPath', { id: 'ia-p' + i }, defs);
+      MN.svg('polygon', { points: MN.pts(pts) }, cp);
+      var g = MN.svg('g', { 'clip-path': 'url(#ia-p' + i + ')' }, svg);
+      var xs = pts.map(function (q) { return q[0]; });
+      cols.push({
+        left: left, edge: TAPES[i],                                   // edge：右邊那條（最後一欄是返回那條，右邊的窄條不算）
+        x0: Math.max(0, Math.min.apply(null, xs)), x1: Math.min(W, Math.max.apply(null, xs)),
+        bg: MN.svg('rect', { x: 0, y: 0, width: W, height: H }, g),
+        dots: MN.svg('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#ia-dots)' }, g),
+        img: MN.svg('image', {}, g)
+      });
+    })(ci);
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  COLS.forEach(function (c, i) {
+    var col = cols[i], p = CHARS[c[0]], to = c[1];
+    // 這一欄在高度 to 看得到的範圍（警示條的邊到邊），表情中心放在正中間
+    var xa = col.left ? lineX(col.left, to) + col.left.h / 2 : 0, xb = lineX(col.edge, to) - col.edge.h / 2;
+    var k = Math.max(FACE * (c[3] || 1) * H / p.fh, H / p.size[1]);   // 臉佔畫面的比例 → 放大倍數；至少要蓋滿整個高度
+    var iw = p.size[0] * k, ih = p.size[1] * k;
+    col.bg.setAttribute('fill', p.bg);
+    col.img.setAttribute('href', IMG + c[0] + '.webp');
+    col.img.setAttribute('width', iw); col.img.setAttribute('height', ih);
+    col.img.setAttribute('preserveAspectRatio', 'xMidYMid slice');      // 放大過的圖長寬比差一兩 px 也照樣填滿
+    col.img.setAttribute('x', clamp((xa + xb) / 2 + (c[2] || 0) - p.face[0] * k, col.x1 - iw, col.x0));
+    col.img.setAttribute('y', clamp(to - p.face[1] * k, H - ih, 0));
   });
 
   // ---------- 馬賽克濾鏡（每條一個，格子大小可以動） ----------
@@ -183,7 +204,7 @@
       if (o.anim) return;
       var v = o.t.go ? true : on(o);
       fill(o, v);
-      setPx(o, v ? 0 : PX_OFF);
+      setPx(o, 0);
     });
   }
 
@@ -193,7 +214,7 @@
     render();
   }
 
-  // 切換：馬賽克變粗 → 換字 → 變細（關的時候留一點馬賽克）。減少動態時直接換
+  // 切換：馬賽克變粗 → 換字 → 變細到沒有。減少動態時直接換
   function activate(i) {
     if (!Show.is(ID)) return;
     var o = tapes[i];
@@ -207,8 +228,8 @@
       var t = now - t0;
       if (t < D1) { setPx(o, from + (PX_PEAK - from) * (t / D1)); return true; }
       if (!swapped) { swapped = true; fill(o, v); }
-      var u = Math.min(1, (t - D1) / D2), target = v ? 0 : PX_OFF;
-      setPx(o, PX_PEAK + (target - PX_PEAK) * (1 - Math.pow(1 - u, 2)));
+      var u = Math.min(1, (t - D1) / D2);
+      setPx(o, PX_PEAK * Math.pow(1 - u, 2));
       return u < 1;
     };
     kick();

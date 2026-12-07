@@ -4,6 +4,8 @@
 //   Pages.go('references.html')        淡到黑再換頁；設定（語言、音量、背景音樂……）接在網址後面帶過去（Settings.query()），
 //                                      背景音樂播到的秒數也帶過去（bgmt，js/bgm.js 接著播）
 //   Pages.go('D2_index.html#menu-about')  # 後面是 D2_index.html 一打開要顯示哪一組畫面
+//   參考、作者頁都在同一個分頁裡換過去、換回來（不開新分頁）：開新分頁的話「離開」只能關掉分頁，
+//   瀏覽器關掉分頁後跳到哪個分頁由瀏覽器決定（開過 pixiv 的連結後常常跳到別的分頁），不一定回到這裡。
 //
 // 換頁一定會重新載入整個網頁，所以黑幕蓋著的時間比頁內切換長：
 //   - 參考、作者頁很小（一張背景圖），幾乎馬上好；
@@ -17,13 +19,18 @@ window.Pages = (function () {
   var veil = document.getElementById('veil');
   var leaving = false;
 
+  // href 加上設定和背景音樂播到的秒數（新的頁面接著播）
+  function withState(href) {
+    var i = href.indexOf('#');
+    var q = Settings.query();
+    if (window.BGM && BGM.time() > 0) q += '&bgmt=' + BGM.time().toFixed(1);
+    return (i < 0 ? href : href.slice(0, i)) + q + (i < 0 ? '' : href.slice(i));
+  }
+
   function go(href) {
     if (leaving) return;
     leaving = true;
-    var i = href.indexOf('#');
-    var q = Settings.query();
-    if (window.BGM && BGM.time() > 0) q += '&bgmt=' + BGM.time().toFixed(1);   // 背景音樂播到哪裡，新的頁面接著播
-    var url = (i < 0 ? href : href.slice(0, i)) + q + (i < 0 ? '' : href.slice(i));
+    var url = withState(href);
     if (Settings.reducedMotion() || !veil) { location.href = url; return; }
     veil.classList.add('on');
     setTimeout(function () { location.href = url; }, FADE);

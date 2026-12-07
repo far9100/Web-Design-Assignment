@@ -1,5 +1,6 @@
-/* 主選單（#menu）：BEGIN 開始、SETTINGS 設定、ABOUT 簡介，三個選項插在月亮上（各自沿著月亮的半徑往外寫，
-   排版見 style.css 的 .mn-list）。滑鼠移上去或 ↑ ↓ 選擇，選中的那一項伸出粉紅帶子；點擊、Enter 或空白鍵確定。
+/* 主選單（#menu）：開始、設定、簡介，三個選項橫著疊在月亮上（排版見 style.css 的 .mn-list）。
+   字寫在 D2_index.html：大字是介面語言、小字是另一種（中日文介面配英文小字，英文介面配中文小字），換語言由 js/settings.js 換字。
+   滑鼠移上去或 ↑ ↓ 選擇，選中的那一項伸出粉紅帶子；點擊、Enter 或空白鍵確定。
    Enter 在這裡是「確定」（js/show.js 不攔 hub 畫面的 Enter），選 BEGIN 時等於切到下一組；Shift + Enter 回到最後一組。 */
 (function () {
   var ID = 'menu';
@@ -68,7 +69,7 @@
   window.addEventListener('dev-change', function () { if (Show.current() === ID) tint(); });
 
   function enter() {
-    // 每次進來都從 BEGIN 開始；項目沿著自己的半徑從外面插進來
+    // 每次進來都從 BEGIN 開始；項目從右邊依序滑進來
     select(0, true);
     if (!Settings.reducedMotion()) {
       items.forEach(function (el, k) {

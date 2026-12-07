@@ -5,7 +5,7 @@
 //   Sound.play('select')    確定（往上的兩個音）
 //   Sound.play('back')      返回（往下的兩個音）
 //   Sound.play('on')、'off' 開關打開、關上
-//   Sound.chime(i)          鈴聲，i 越大音越高（聲音畫面的台階用）
+//   Sound.chime(i)          鈴聲，i 越大音越高（聲音畫面調音量時用）
 //
 // 要在 js/settings.js 之後載入。
 window.Sound = (function () {

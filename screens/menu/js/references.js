@@ -1,16 +1,14 @@
 /* 參考頁（references.html）的漫畫：整張漫畫紙（.rf-sheet，1672 × 941 設計座標）等比例縮放到「整張放得進視窗」（不裁邊，和選單的舞台不一樣：
-   格子角落的說明框和頁尾都不能被裁掉），視窗比例不是 16:9 時，多出來的地方看到後面模糊、壓暗的主選單圖（.mn-stage）。
-   換頁：頁尾的 ‹ ›、← → 或 PageUp / PageDown、手指左右滑。三頁都寫在 HTML 裡，同一時間只顯示一頁（.rf-page.on）。
-   返回（BACK、Esc、Backspace）由 about-page.js 接。格子和說明框都是一般的 <a target="_blank">，這裡不管點擊。 */
+   格子角落的說明框和換頁格都不能被裁掉），視窗比例不是 16:9 時，多出來的地方看到後面模糊、壓暗的主選單圖（.mn-stage）。
+   換頁：每頁右下角換頁格裡的上一頁／下一頁（<button data-go="-1 / 1">）、← → 或 PageUp / PageDown、手指左右滑。
+   四頁都寫在 HTML 裡，同一時間只顯示一頁（.rf-page.on）。
+   返回（換頁格的「離開」、Esc、Backspace）由 about-page.js 接。格子和說明框都是一般的 <a target="_blank">，這裡不管點擊。 */
 (function () {
   var sec = document.getElementById('menu-about-ref');
   if (!sec || !sec.classList.contains('rf')) return;
   var W = 1672, H = 941;
   var sheet = sec.querySelector('.rf-sheet');
   var pages = [].slice.call(sec.querySelectorAll('.rf-page'));
-  var chs = [].slice.call(sec.querySelectorAll('.rf-ch'));
-  var cur = sec.querySelector('.rf-cur');
-  var prev = sec.querySelector('.rf-prev'), next = sec.querySelector('.rf-next');
   var at = 0;
 
   function fit() {
@@ -25,20 +23,19 @@
   function go(n) {
     if (n < 0 || n >= pages.length || n === at) return;
     var dir = n > at ? 1 : -1;
+    // 用換頁格換頁時，焦點跟到新的一頁同一個位置的格子（舊的那格隱藏了，焦點不能留在看不見的地方）
+    var focused = document.activeElement && pages[at].contains(document.activeElement) && document.activeElement.classList.contains('rf-go');
+    var spot = focused && (document.activeElement.classList.contains('rf-fwd') ? '.rf-fwd' : '.rf-bwd');
     pages[at].classList.remove('on');
-    chs[at].classList.remove('on');
     at = n;
     pages[at].style.setProperty('--rf-dx', dir * 40 + 'px');   // 新的一頁從翻過來的方向滑進來
     pages[at].classList.add('on');
-    chs[at].classList.add('on');
-    cur.textContent = at + 1;
-    prev.disabled = at === 0;
-    next.disabled = at === pages.length - 1;
+    if (spot) { var to = pages[at].querySelector(spot); if (to) to.focus({ preventScroll: true }); }
     Sound.play('move');
   }
-  prev.disabled = true;
-  prev.addEventListener('click', function () { go(at - 1); });
-  next.addEventListener('click', function () { go(at + 1); });
+  sec.querySelectorAll('.rf-go[data-go]').forEach(function (b) {
+    b.addEventListener('click', function () { go(at + Number(b.getAttribute('data-go'))); });
+  });
 
   MN.keys(sec.id, function (e) {
     if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(at + 1); }

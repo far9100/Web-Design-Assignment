@@ -9,6 +9,7 @@ CI.CHARS = [
   {
     id: 'nilou',
     name: '妮露',
+    hidden: true,             // 構圖不夠好，暫時不放（見下面的 filter）
     theme: [225, 50, 60],     // 主題色，與 build_assets.py 一致
     top: 'ZUBAYR THEATER',
     bottom: '“NILOU'
@@ -23,6 +24,7 @@ CI.CHARS = [
   {
     id: 'escoffier',
     name: '愛可菲',
+    hidden: true,             // 構圖不夠好，暫時不放
     theme: [240, 180, 40],
     top: 'FONTAINE',
     bottom: 'ESCOFFIER”'
@@ -56,6 +58,8 @@ CI.CHARS = [
     bottom: '“KOKOMI'
   }
 ];
+/* hidden: true 的角色先拿掉（轉動、素材載入都不算它）；要放回來刪掉那一行就好，素材還在 images/cutin/ */
+CI.CHARS = CI.CHARS.filter(function (ch) { return !ch.hidden; });
 /* 兩排字的位置每個角色都一樣，寫在上面的 TEXT_TOP、TEXT_BOTTOM；這裡把文字和位置合起來（fan.js 讀 ch.top.text、ch.top.x…） */
 CI.CHARS.forEach(function (ch) {
   ch.top = { text: ch.top, x: CI.TEXT_TOP.x, y: CI.TEXT_TOP.y };

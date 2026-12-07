@@ -10,7 +10,9 @@
    螢幕的位置 KEYS[].quad、VIEW 是從圖量的挖空範圍的四個角 [左上, 右上, 右下, 左下]（設計座標 1672×941）：
    每個螢幕都歪幾度、有一點透視，所以內容（底色、掃描線、字）整塊用 CSS matrix3d 貼到那四個角上，字才會和螢幕同一個角度。
    量法：逐列、逐欄看挖空範圍的左右、上下邊，四邊各取中段擬合一條直線（被電線咬掉的點當成離群值丟掉）、求交點；
-   F 的左上角被電線擋住，是照看得到的邊手動量的。BACK 的右邊被角色的斗篷蓋住，量的是看得到的部分，字放在看得到的部分的正中間。
+   F 的左上角被電線擋住，是照看得到的邊手動量的。BACK 的右下角被角色的斗篷蓋住：quad 量的是看得到的部分（滑鼠的範圍，斗篷上不算），
+   center 是整個螢幕的中心：挖空範圍上下 426–580、左緣 463，右緣照左邊外框的寬度（約 34px）推回去在 619，所以是 (541, 503)。
+   字放在 center，右邊一點被斗篷擋住。
    內容一律放在螢幕正中間（不為了躲電線挪開）。
    ENTER 那個螢幕前面有兩條電線，粗點的大字被擋到一點還讀得出來；說明的小字放在沒被擋住的那個螢幕。 */
 (function () {
@@ -62,7 +64,7 @@
     { key: null, art: SWIPE, quad: [[1388.7, 421.6], [1490.7, 429.2], [1494.4, 574.4], [1399.3, 573]], px: 6,
       name: { zh: '兩指滑動', ja: '二本指スワイプ', en: 'Two-finger swipe' },
       text: { zh: '觸控：兩指\n左右滑動\n切換畫面', ja: 'タッチ：二本指で\n左右にスワイプ\n画面切替', en: 'Touch: swipe\nwith 2 fingers\nto switch' } },
-    { key: null, word: 'BACK', back: true, quad: [[461, 427.4], [620.8, 425.3], [601, 582.3], [467.9, 577.4]], px: 5,
+    { key: null, word: 'BACK', back: true, quad: [[461, 427.4], [620.8, 425.3], [601, 582.3], [467.9, 577.4]], center: [541, 503], px: 5,
       text: { zh: '回到簡介', ja: '紹介に戻る', en: 'Back to\nABOUT' } }
   ];
   var VIEW = [[784.1, 40.9], [933.7, 41.7], [928.6, 157], [791.4, 157]];   // 說明的螢幕
@@ -120,12 +122,23 @@
     el.style.transform = 'matrix3d(' + [a / w, d / w, 0, g / w, b / h, e / h, 0, k / h, 0, 0, 1, 0, p[0][0], p[0][1], 0, 1].join(',') + ')';
   }
 
+  /* 四邊形內容的正中間會落在哪：透視對應把長方形的中心送到兩條對角線的交點（不是四個角的平均） */
+  function middle(q) {
+    var p = q[0], r = [q[2][0] - p[0], q[2][1] - p[1]], o = q[1], s = [q[3][0] - o[0], q[3][1] - o[1]];
+    var t = ((o[0] - p[0]) * s[1] - (o[1] - p[1]) * s[0]) / (r[0] * s[1] - r[1] * s[0]);
+    return [p[0] + t * r[0], p[1] + t * r[1]];
+  }
+
   var els = KEYS.map(function (k, i) {
     var b = document.createElement('button');
     b.className = 'ai-key' + (k.back ? ' ai-back' : '');
     b.tabIndex = -1;
     place(b, k.quad);
     var g = bitmap(k.art || word(k.word), k.px);
+    if (k.center) {                        // 字移到整個螢幕的中心（按鈕還是只蓋看得到的部分）
+      var m0 = middle(k.quad);
+      g.style.transform = 'translate(' + (k.center[0] - m0[0]).toFixed(1) + 'px,' + (k.center[1] - m0[1]).toFixed(1) + 'px)';
+    }
     b.appendChild(g);
     b.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') select(i); });
     b.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch' && sel === i) select(-1); });
@@ -172,12 +185,12 @@
     }
   });
 
-  // 雜訊：一小張隨機的灰點，當成背景鋪在說明的螢幕上（只在轉台的那一下看得到）
+  // 雜訊：一小張隨機的綠點（和整頁的綠色單色螢幕同色），當成背景鋪在說明的螢幕上（只在轉台的那一下看得到）
   (function () {
     var c = document.createElement('canvas'), n = 48;
     c.width = c.height = n;
     var x = c.getContext('2d'), im = x.createImageData(n, n), i, v;
-    for (i = 0; i < n * n; i++) { v = Math.random() * 255; im.data[i * 4] = v; im.data[i * 4 + 1] = v * 0.85; im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; }
+    for (i = 0; i < n * n; i++) { v = Math.random() * 255; im.data[i * 4] = v * 0.55; im.data[i * 4 + 1] = v; im.data[i * 4 + 2] = v * 0.45; im.data[i * 4 + 3] = 255; }
     x.putImageData(im, 0, 0);
     view.style.setProperty('--noise', 'url(' + c.toDataURL() + ')');
   })();

@@ -24,7 +24,7 @@ window.Dev = (function () {
   ];
   var LANG_NAME = { zh: '中文', ja: '日本語', en: 'English' };
   // 這些地方的文字是程式寫進去的（換語言、切換開關時會重寫），改內容要改的是 JS
-  var GENERATED = '.ab-body, .ia-desc, .ia-state, .vo-level, .vo-name, .lg-current';
+  var GENERATED = '.ab-body, .ia-desc, .ia-state, .vo-big, .vo-back-sub, .lg-current';
   // 整組一起調的元素：點裡面的字先選到整組
   var GROUPS = '.mn-list .mn-item';
 

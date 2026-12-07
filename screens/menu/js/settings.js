@@ -3,6 +3,9 @@
    字盡量大、放在角色前面，被刀光切到的角落就不見（每個字用它那一塊的形狀裁切，往內縮半道刀光寬）。
    英文（中文介面、日文介面）／中文（英文介面）小字沿著刀光的邊走。
    滑鼠移到哪一塊就選那一塊：那塊微微變亮、圍著它的刀光變粗變亮、字變金色；點擊確定。
+   大字各有一種畫風（OPT 的 look）：語言＝網點、聲音＝手繪線稿、互動＝孔版錯印，返回是一般的字（深色字＋淡紫描邊）。
+   沒選中是淡紫色的版本，選中是同一種畫風的金色版本（畫法不變，只換顏色、加亮）；CSS 在 style.css 的 .st-look-*。
+   比較過的其他畫風（點陣、刮畫排線、霓虹、海報）見 screens/menu/dev/settings-text-styles.js、filter_previews.py --text。
    鍵盤：← → ↑ ↓ 依「語言 → 聲音 → 互動 → 返回」的順序換，Enter／空白鍵確定，Esc 返回主選單。
 
    刀光的位置、顏色、粗細照原畫（有刀光的版本）量：同一張畫，用劍尖和項鍊墜子對位換算到 1672×941
@@ -22,11 +25,11 @@
   // sides：在那道刀光的哪一邊（+1 = 沿線方向的右手邊；A 往下走，右手邊是畫面左側；B 往右上走，右手邊是下方）
   // box：放字的框；dir 'h' 橫排、'v' 直排；sub：小字沿著 [哪道刀光, 沿線位置 (x 或 y), 哪一側]
   var OPT = [
-    { go: 'menu-language', sides: { A: -1, B: -1, C: +1 }, box: [336, 22, 584, 292], dir: 'h', sub: ['B', 700, -1],
+    { go: 'menu-language', look: 'dots', sides: { A: -1, B: -1, C: +1 }, box: [336, 22, 584, 292], dir: 'h', sub: ['B', 700, -1],
       word: { zh: '語言', ja: '言語', en: 'LANGUAGE' } },
-    { go: 'menu-sound', sides: { A: +1, B: +1 }, box: [18, 640, 600, 300], dir: 'h', sub: ['B', 470, 1],
+    { go: 'menu-sound', look: 'sketch', sides: { A: +1, B: +1 }, box: [18, 640, 600, 300], dir: 'h', sub: ['B', 470, 1],
       word: { zh: '聲音', ja: '音声', en: 'SOUND' } },
-    { go: 'menu-interaction', sides: { A: +1, B: -1 }, box: [22, 70, 190, 380], dir: 'v', sub: ['A', 330, 1],
+    { go: 'menu-interaction', look: 'riso', sides: { A: +1, B: -1 }, box: [22, 70, 190, 380], dir: 'v', sub: ['A', 330, 1],
       word: { zh: '互動', ja: '操作', en: 'INTERACTION' }, enBox: [40, 40, 130, 560] },
     { go: 'back', sides: { C: -1 }, box: [1478, 300, 150, 300], dir: 'v', sub: ['C', 720, 1],
       word: { zh: '返回', ja: '戻る', en: 'BACK' }, enBox: [1490, 260, 150, 380] }
@@ -65,6 +68,28 @@
   f = MN.svg('filter', { id: 'st-tglow', x: '-10%', y: '-20%', width: '120%', height: '140%', 'color-interpolation-filters': 'sRGB' }, defs);
   MN.svg('feDropShadow', { dx: 0, dy: 0, stdDeviation: 8, 'flood-color': '#000', 'flood-opacity': 0.75 }, f);
 
+  // 大字的畫風：網點（圖樣）、孔版錯印（兩色油墨錯開＋顆粒）、手繪線稿（線條用雜訊推歪）
+  var LAV = '#e9ddff', GOLD = '#f3c96b';
+  [['st-dots', LAV, 2.5], ['st-dots-on', GOLD, 3.3]].forEach(function (d) {
+    var p = MN.svg('pattern', { id: d[0], width: 9, height: 9, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+    MN.svg('circle', { cx: 4.5, cy: 4.5, r: d[2], fill: d[1] }, p);
+  });
+  [['st-riso', '#5b6cff', '#ff5fa8', 7, -5], ['st-riso-on', GOLD, '#ff6a3d', 4, -3]].forEach(function (d) {
+    var r = MN.svg('filter', { id: d[0], x: '-10%', y: '-10%', width: '120%', height: '120%', 'color-interpolation-filters': 'sRGB' }, defs);
+    MN.svg('feTurbulence', { type: 'fractalNoise', baseFrequency: 0.9, numOctaves: 1, seed: 3, result: 'n' }, r);
+    MN.svg('feColorMatrix', { 'in': 'n', type: 'matrix', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.9', result: 'grain' }, r);
+    MN.svg('feComposite', { 'in': 'SourceAlpha', in2: 'grain', operator: 'in', result: 'a' }, r);
+    MN.svg('feFlood', { 'flood-color': d[1] }, r);
+    MN.svg('feComposite', { in2: 'a', operator: 'in', result: 'c1' }, r);
+    MN.svg('feFlood', { 'flood-color': d[2] }, r);
+    MN.svg('feComposite', { in2: 'a', operator: 'in' }, r);
+    MN.svg('feOffset', { dx: d[3], dy: d[4], result: 'c2' }, r);
+    MN.svg('feBlend', { 'in': 'c2', in2: 'c1', mode: 'screen' }, r);
+  });
+  f = MN.svg('filter', { id: 'st-wobble', x: '-5%', y: '-5%', width: '110%', height: '110%' }, defs);
+  MN.svg('feTurbulence', { type: 'fractalNoise', baseFrequency: 0.035, numOctaves: 2, seed: 7, result: 'n' }, f);
+  MN.svg('feDisplacementMap', { 'in': 'SourceGraphic', in2: 'n', scale: 7, xChannelSelector: 'R', yChannelSelector: 'G' }, f);
+
   var gTint = MN.svg('g', {}, svg), gBlade = MN.svg('g', {}, svg);
   MN.svg('image', { href: 'images/menu/settings.webp', x: 0, y: 0, width: W, height: H, filter: 'url(#st-drop)' }, svg);
   var gText = MN.svg('g', {}, svg), gFlash = MN.svg('g', {}, svg), gHit = MN.svg('g', {}, svg);
@@ -86,7 +111,7 @@
     o.tint = MN.svg('polygon', { 'class': 'st-tint', points: rp }, gTint);
     var c = MN.svg('clipPath', { id: 'st-c' + i }, defs);
     MN.svg('polygon', { points: MN.pts(region(o.sides, HALF)) }, c);
-    o.g = MN.svg('g', { 'class': 'st-opt' }, gText);
+    o.g = MN.svg('g', { 'class': 'st-opt' + (o.look ? ' st-look-' + o.look : '') }, gText);
     o.big = MN.svg('g', { 'clip-path': 'url(#st-c' + i + ')' }, o.g);
     o.small = MN.svg('text', { 'class': 'st-sub', 'text-anchor': 'middle', filter: 'url(#st-tglow)' }, o.g);
     o.flash = MN.svg('polygon', { 'class': 'st-flash', points: rp }, gFlash);

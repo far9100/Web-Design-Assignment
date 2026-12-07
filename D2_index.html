@@ -21,10 +21,11 @@
 <!-- 選單的背景圖（CSS background-image，寫在 screens/menu/style.css）：先載入，第一次進選單畫面時才不會先看到一片黑 -->
 <link rel="preload" as="image" href="images/menu/title.jpg">
 <link rel="preload" as="image" href="images/menu/settings.webp">
-<link rel="preload" as="image" href="images/cutin/castorice-full.webp">
-<link rel="preload" as="image" href="images/cutin/castorice-line.webp">
-<link rel="preload" as="image" href="images/cutin/castorice-riso.webp">
-<link rel="preload" as="image" href="images/menu/sound-ribbons.webp">
+<link rel="preload" as="image" href="images/cutin/linnea-full.webp">
+<link rel="preload" as="image" href="images/cutin/linnea-line.webp">
+<link rel="preload" as="image" href="images/cutin/linnea-riso.webp">
+<link rel="preload" as="image" href="images/menu/sound-hand-px24.webp">
+<link rel="preload" as="image" href="images/menu/sound-hand.webp">
 <link rel="preload" as="image" href="images/menu/about.webp">
 <link rel="preload" as="image" href="images/menu/art.webp">
 <link rel="preload" as="image" href="images/menu/about-interaction.webp">
@@ -35,12 +36,13 @@
 <section class="screen hub mn" id="menu">
   <!-- data-ax="1"：視窗比 16:9 窄時裁掉左邊，月亮和選項那一側留著 -->
   <div class="mn-stage" data-w="1672" data-h="941" data-ax="1">
-    <!-- 三個選項插在月亮上：各自沿著月亮的半徑往外寫。--a 角度（從圓心往右是 0°，負的往上）、
-         --r0 字的起點離圓心多遠、--fs 大字的大小（排版和顏色見 screens/menu/style.css 的 .mn-list） -->
+    <!-- 三個選項橫著疊在月亮上。--x、--y 是字的起點（左邊的中點）離月亮圓心多遠（設計座標 px，負的往左、往上），
+         --fs 大字的大小（排版和顏色見 screens/menu/style.css 的 .mn-list）。
+         大字是介面語言、小字是另一種：中文、日文介面是英文小字，英文介面是中文小字 -->
     <div class="mn-list" role="menu">
-      <button class="mn-item main" style="--a:-45deg;--r0:330px;--fs:110px" data-go="next" role="menuitem"><span class="mn-en">BEGIN</span><span class="mn-sub" data-ja="はじめる" data-en="">開始</span></button>
-      <button class="mn-item" style="--a:-27deg;--r0:300px;--fs:66px" data-go="menu-settings" role="menuitem"><span class="mn-en">SETTINGS</span><span class="mn-sub" data-ja="設定" data-en="">設定</span></button>
-      <button class="mn-item" style="--a:-9deg;--r0:290px;--fs:78px" data-go="menu-about" role="menuitem"><span class="mn-en">ABOUT</span><span class="mn-sub" data-ja="紹介" data-en="">簡介</span></button>
+      <button class="mn-item main" style="--x:-170px;--y:-225px;--fs:126px" data-go="next" role="menuitem"><span class="mn-en" data-ja="はじめる" data-en="BEGIN">開始</span><span class="mn-sub" data-ja="BEGIN" data-en="開始">BEGIN</span></button>
+      <button class="mn-item" style="--x:-170px;--y:-112px;--fs:80px" data-go="menu-settings" role="menuitem"><span class="mn-en" data-ja="設定" data-en="SETTINGS">設定</span><span class="mn-sub" data-ja="SETTINGS" data-en="設定">SETTINGS</span></button>
+      <button class="mn-item" style="--x:-170px;--y:-22px;--fs:80px" data-go="menu-about" role="menuitem"><span class="mn-en" data-ja="紹介" data-en="ABOUT">簡介</span><span class="mn-sub" data-ja="ABOUT" data-en="簡介">ABOUT</span></button>
     </div>
   </div>
   <div class="mn-chrome">
@@ -108,14 +110,12 @@
   </div>
 </section>
 
-<!-- 聲音：背景音樂和音量。通往角色的金色台階，每一階的地板上寫著一個地區的名字，點了就換背景音樂；最近的一階是返回。
-     背景是純深色加上角色和光帶（去背的圖）；音量越大台階越亮；滑鼠移到的、正在放的那一階，字會立起來（由 screens/menu/js/sound.js 排） -->
+<!-- 聲音：音量 = 解析度。伸出五指的角色，畫面從左下角像扇子一樣，音量越大原解析度的範圍越大、其他地方是越來越粗的馬賽克；
+     掌心上的紅色大字「返回」回設定（由 screens/menu/js/sound.js 排） -->
 <section class="screen hub mn" id="menu-sound" data-cycle="off">
   <div class="mn-stage" data-w="1672" data-h="941">
-    <img class="mn-layer vo-ribbons" src="images/menu/sound-ribbons.webp" alt="">
-    <div class="vo-planks" aria-hidden="true"></div>
-    <svg viewBox="0 0 1672 941" role="radiogroup" aria-label="背景音樂" data-aria-ja="BGM" data-aria-en="Background music"></svg>
-    <div class="vo-floor" aria-hidden="true"></div>
+    <div class="vo-layers" aria-hidden="true"></div>
+    <svg viewBox="0 0 1672 941" role="slider" aria-valuemin="0" aria-valuemax="10" aria-label="音量" data-aria-ja="音量" data-aria-en="Volume"></svg>
   </div>
 </section>
 
@@ -189,7 +189,7 @@
   </div>
   <div class="ar-pop">
     <figure>
-      <div class="ar-obj"><img alt=""><i class="ar-rot"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="ar-obj"><div class="ar-box"><img alt="" draggable="false"><i class="ar-rot"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
       <figcaption><span class="ar-pop-name"></span><span class="ar-pop-group"></span></figcaption>
     </figure>
   </div>
@@ -204,15 +204,14 @@
   </div>
 </section>
 
-<!-- 背景音樂（js/bgm.js）：七個地區各一首，在「設定 → 聲音」選；loop 播完重來，preload="none" 選到才讀檔（不拖慢網頁打開）。
-     檔案放在 audio/，檔名照下面的 src（mp3）。還沒放的那首，聲音頁會標「未放音樂」。 -->
-<audio class="bgm" data-region="mondstadt" src="audio/mondstadt.mp3" loop preload="none" title="蒙德"></audio>
-<audio class="bgm" data-region="liyue" src="audio/liyue.mp3" loop preload="none" title="璃月"></audio>
-<audio class="bgm" data-region="inazuma" src="audio/inazuma.mp3" loop preload="none" title="稻妻"></audio>
-<audio class="bgm" data-region="sumeru" src="audio/sumeru.mp3" loop preload="none" title="須彌"></audio>
-<audio class="bgm" data-region="fontaine" src="audio/fontaine.mp3" loop preload="none" title="楓丹"></audio>
-<audio class="bgm" data-region="natlan" src="audio/natlan.mp3" loop preload="none" title="納塔"></audio>
-<audio class="bgm" data-region="nodkrai" src="audio/nodkrai.mp3" loop preload="none" title="挪德卡萊"></audio>
+<!-- 背景音樂（js/bgm.js）：六首隨機輪流播，一首播完停五秒左右再隨機換下一首（不會連著同一首）；preload="none" 要放才讀檔（不拖慢網頁打開）。
+     檔案放在 audio/，檔名照下面的 src（m4a）。 -->
+<audio class="bgm" data-region="mondstadt" src="audio/mondstadt.m4a" preload="none" title="風所愛之城"></audio>
+<audio class="bgm" data-region="liyue" src="audio/liyue.m4a" preload="none" title="璃月"></audio>
+<audio class="bgm" data-region="inazuma" src="audio/inazuma.m4a" preload="none" title="稻妻"></audio>
+<audio class="bgm" data-region="sumeru" src="audio/sumeru.m4a" preload="none" title="須彌"></audio>
+<audio class="bgm" data-region="fontaine" src="audio/fontaine.m4a" preload="none" title="楓丹"></audio>
+<audio class="bgm" data-region="nodkrai" src="audio/nodkrai.m4a" preload="none" title="挪德卡萊"></audio>
 
 <!-- 切換畫面時的黑幕 -->
 <div id="veil" aria-hidden="true"></div>
@@ -227,7 +226,7 @@
 <script src="js/show.js"></script>
 <!-- 選單的音效（全域名稱 Sound） -->
 <script src="js/sound.js"></script>
-<!-- 全站的背景音樂（全域名稱 BGM）：上面那七個 <audio> -->
+<!-- 全站的背景音樂（全域名稱 BGM）：上面那六個 <audio> -->
 <script src="js/bgm.js"></script>
 <!-- 可拖動切線和把手的共用外觀（畫風交換、偏振片、Cut-in 都用；全域名稱 Grip） -->
 <script src="js/grip.js"></script>
@@ -256,7 +255,6 @@
 <script src="screens/menu/js/title.js"></script>
 <script src="screens/menu/js/settings.js"></script>
 <script src="screens/menu/js/language.js"></script>
-<script src="screens/menu/js/sound-stairs.js"></script>
 <script src="screens/menu/js/sound.js"></script>
 <script src="screens/menu/js/interaction.js"></script>
 <script src="screens/menu/js/about.js"></script>

@@ -8,8 +8,9 @@
    labelsJa、labelsEn：同樣的名稱的日文、英文。
    sheets    ：片子的預設值。cx、cy 是中心、w、h 是寬高（畫布像素），rot 是角度（度，順時針為正）；
                weight 是這張片子算幾層，目前一律 1。面積超過畫布一半（786,676）的會被等比例縮回上限。
-               預設擺法（dev/layout_fit.py 找的，--check 可以檢查）：臉完全落在 0 或 1 層；0 層 ≥ 25%、1–3 層各 ≥ 6%、
-               4 層 ≥ 3%；2 層以上的重疊放在有內容的地方；四張的大小、角度不同，不是同心的框。 */
+               預設擺法（dev/layout_fit.py 找的，--check 可以檢查）：沒有任何片子蓋到臉（臉完全在 0 層）；
+               1–4 層的面積差不多（各 8%–16%，最大的不超過最小的 1.4 倍），每一層連在一起的每一塊都至少 0.5%，沒有細條；
+               2 層以上的重疊放在有內容的地方；四張的大小、角度不同，不是同心的框。 */
 PZ.SCREENS = [
   {
     id: 'polar-math',
@@ -20,10 +21,10 @@ PZ.SCREENS = [
     labelsJa: ['原画', 'フーリエ輪郭', '線を関数に', 'ストリングアート', '拡散ノイズ'],
     labelsEn: ['Original', 'Fourier outline', 'Lines to functions', 'String art', 'Diffusion noise'],
     sheets: [                                // 原圖 dev/src/ganyu.png（甘雨）；臉的範圍約 x 1290–1480、y 290–510
-      { cx: 659,  cy: 333, w: 950, h: 562, rot: 0,   weight: 1 },
-      { cx: 1011, cy: 118, w: 689, h: 928, rot: -10, weight: 1 },
-      { cx: 791,  cy: 625, w: 523, h: 680, rot: -5,  weight: 1 },
-      { cx: 813,  cy: 374, w: 668, h: 239, rot: -15, weight: 1 }
+      { cx: 293, cy: 409, w: 918, h: 821, rot: 20, weight: 1 },
+      { cx: 437, cy: 342, w: 777, h: 671, rot: 14, weight: 1 },
+      { cx: 558, cy: 252, w: 650, h: 679, rot: 7, weight: 1 },
+      { cx: 660, cy: 120, w: 545, h: 677, rot: -18, weight: 1 }
     ]
   },
   {
@@ -35,10 +36,10 @@ PZ.SCREENS = [
     labelsJa: ['原画', 'ネオブルータリズム', 'Frutiger Aero', 'ヴェイパーウェイヴ', 'ダークモード'],
     labelsEn: ['Original', 'Neo-brutalism', 'Frutiger Aero', 'Vaporwave', 'Dark mode'],
     sheets: [                                // 原圖 dev/src/columbina.png（哥倫比婭）；臉的範圍約 x 960–1340、y 470–800
-      { cx: 395, cy: 826, w: 644, h: 908, rot: -11, weight: 1 },
-      { cx: 366, cy: 386, w: 654, h: 797, rot: 4,   weight: 1 },
-      { cx: 575, cy: 815, w: 742, h: 622, rot: -5,  weight: 1 },
-      { cx: 689, cy: 624, w: 465, h: 521, rot: -2,  weight: 1 }
+      { cx: 110, cy: 331, w: 761, h: 880, rot: -8, weight: 1 },
+      { cx: 205, cy: 458, w: 763, h: 673, rot: -1, weight: 1 },
+      { cx: 394, cy: 512, w: 721, h: 603, rot: 4, weight: 1 },
+      { cx: 491, cy: 632, w: 689, h: 492, rot: 9, weight: 1 }
     ]
   },
   {
@@ -50,10 +51,10 @@ PZ.SCREENS = [
     labelsJa: ['原画', '赤青立体メガネ', 'サーモグラフィー', '暗視ゴーグル', 'X 線'],
     labelsEn: ['Original', 'Red-cyan 3D glasses', 'Thermal camera', 'Night vision', 'X-ray'],
     sheets: [                                // 原圖 dev/src/shenhe.png（申鶴）；臉的範圍約 x 1190–1370、y 510–720（一部分被手遮住）
-      { cx: 451, cy: 691, w: 638, h: 974, rot: -9, weight: 1 },
-      { cx: 366, cy: 359, w: 647, h: 775, rot: 8,  weight: 1 },
-      { cx: 683, cy: 797, w: 541, h: 632, rot: -5, weight: 1 },
-      { cx: 663, cy: 669, w: 472, h: 542, rot: 5,  weight: 1 }
+      { cx: 324, cy: 355, w: 866, h: 877, rot: 20, weight: 1 },
+      { cx: 479, cy: 371, w: 648, h: 829, rot: 15, weight: 1 },
+      { cx: 555, cy: 231, w: 683, h: 585, rot: 10, weight: 1 },
+      { cx: 636, cy: 90, w: 646, h: 426, rot: -3, weight: 1 }
     ]
   },
   {
@@ -65,10 +66,10 @@ PZ.SCREENS = [
     labelsJa: ['原画', '切り絵', 'クロスステッチ', 'ステンドグラス', 'スクラッチアート'],
     labelsEn: ['Original', 'Paper cut', 'Cross-stitch', 'Stained glass', 'Scratch art'],
     sheets: [                                // 原圖 dev/src/citlali.png（茜特菈莉）；臉的範圍約 x 600–960、y 360–640
-      { cx: 1560, cy: 615, w: 1170, h: 538, rot: 1, weight: 1 },
-      { cx: 1406, cy: 741, w: 812, h: 646, rot: -4, weight: 1 },
-      { cx: 1129, cy: 545, w: 734, h: 606, rot: -10, weight: 1 },
-      { cx: 1508, cy: 851, w: 921, h: 409, rot: -15, weight: 1 }
+      { cx: 1397, cy: 357, w: 792, h: 787, rot: -12, weight: 1 },
+      { cx: 1486, cy: 498, w: 847, h: 620, rot: -7, weight: 1 },
+      { cx: 1365, cy: 609, w: 722, h: 616, rot: -1, weight: 1 },
+      { cx: 1383, cy: 756, w: 786, h: 477, rot: 7, weight: 1 }
     ]
   },
   {
@@ -80,10 +81,10 @@ PZ.SCREENS = [
     labelsJa: ['原画', '等高線地図', 'クラフト紙のスケッチ', '青写真', '黒板とチョーク'],
     labelsEn: ['Original', 'Contour map', 'Kraft paper sketch', 'Blueprint', 'Chalkboard'],
     sheets: [                                // 原圖 dev/src/sandrone.png（桑多涅）；臉的範圍約 x 540–810、y 470–730（臉是倒置的）
-      { cx: 1417, cy: 337, w: 1214, h: 521, rot: -13, weight: 1 },
-      { cx: 1181, cy: 441, w: 718, h: 523, rot: -1, weight: 1 },
-      { cx: 884, cy: 493, w: 547, h: 574, rot: 5, weight: 1 },
-      { cx: 1018, cy: 138, w: 497, h: 509, rot: 10, weight: 1 }
+      { cx: 1438, cy: 352, w: 1001, h: 702, rot: -13, weight: 1 },
+      { cx: 1453, cy: 498, w: 1038, h: 573, rot: -7, weight: 1 },
+      { cx: 1256, cy: 600, w: 839, h: 600, rot: -2, weight: 1 },
+      { cx: 1294, cy: 742, w: 865, h: 493, rot: 4, weight: 1 }
     ]
   }
 ];
